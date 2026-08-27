@@ -4,14 +4,25 @@ Agent do [botbowl](https://njustesen.github.io/botbowl/) (Bot Bowl V): wybór fo
 
 **Repozytorium:** https://github.com/Simon2833/blood-bowl-jepa
 
-### Wyniki (skrót)
+### Wyniki
 
-| Metryka | Wynik |
-|---------|--------|
-| Turniej RR, 20 gier/parę | `formation-jepa` **137** PktT (#1), `formation-jepa-tour` **128** PktT (#2) |
-| Pairwise vs scripted (20 gier) | `formation-jepa` **31:22** |
+Metryka główna: turniej RR (5 botów, 20 gier/parę, #47). PktT = 3W+D, tie-break SumTD. Pin tour: gate=0.02, path=0.5, offense_only.
 
-Dokumentacja: [docs/PRACA.md](docs/PRACA.md) · [docs/KRONIKA.md](docs/KRONIKA.md) · [docs/OPERACJE.md](docs/OPERACJE.md)
+| # | Bot | PktT | SumTD | W-D-L |
+|---|-----|------|-------|-------|
+| 1 | **formation-jepa** | **137** | 82 | 39-20-21 |
+| 2 | **formation-jepa-tour** | **128** | 72 | 35-23-22 |
+| 3 | formation-baseline | 106 | 72 | 27-25-28 |
+| 4 | drefsante | 106 | 69 | 32-10-38 |
+| 5 | scripted | 73 | 48 | 17-22-41 |
+
+**vs drefsante:** w RR jepa i tour są wyżej (137 / 128 vs 106 PktT). Head-to-head tour vs drefsante jest blisko remisu (8g 4–4; 20g 10–0–10; 50g **21–8–21**, punkty 71:71) — przewaga turniejowa to głównie punkty vs słabszych botów, nie systematyczna wygrana H2H.
+
+**Pairwise (pomocniczy):** `formation-jepa` vs `scripted` **31:22** (20 gier).
+
+Hybrid (`formation-hybrid-jepa`) to osobny eksperyment — szczegóły w [docs/WYNIKI.md](docs/WYNIKI.md) i [docs/KRONIKA.md](docs/KRONIKA.md).
+
+Dokumentacja: [docs/PRACA.md](docs/PRACA.md) · [docs/OPERACJE.md](docs/OPERACJE.md)
 
 ---
 
