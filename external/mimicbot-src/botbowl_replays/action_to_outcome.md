@@ -1,0 +1,60 @@
+# Action Types
+
+| ActionType = id			| OutcomeType      | Comments |
+|---------------------------|------------------|----------|
+START_GAME = 1 | GAME_STARTED | 
+HEADS = 3 | HEADS_WON / TAIL_LOSS | if coin flip >= 0.5: HEADS_WON 
+TAILS = 4 | TAILS_WON / HEADS_LOSS | if coin flip >= 0.5: TAILS_WON
+KICK = 5 | HOME_RECEIVE / AWAY_RECEIVE | depends on who is home / away
+RECEIVE = 6 | HOME_RECEIVE / AWAY_RECEIVE | depends on who is home / away
+PLACE_PLAYER = 7 | PLAYER_PLACED |
+END_SETUP = 8 | ILLEGAL_SETUP_NUM / ILLEGAL_SETUP_SCRIMMAGE / ILLEGAL_SETUP_WINGS / SETUP_DONE | SETUP_DONE when we have a legal setup
+PLACE_BALL = 9 | BALL_PLACED | for the kicking team | 
+START_MOVE = 10 | |
+START_BLOCK = 11 | |
+START_BLITZ = 12 | |
+START_PASS = 13 | |
+START_FOUL = 14 | |
+START_HANDOFF = 15 | |
+END_PLAYER_TURN = 16 | END_PLAYER_TURN | something else might happen in this phase
+MOVE = 17 | |
+BLOCK = 18 | | 
+PASS = 20 | |
+FOUL = 21 | |
+HANDOFF = 22 | |
+USE_REROLL = 24 | |
+END_TURN = 25 | END_OF_BLITZ / END_OF_QUICK_SNAP / END_OF_TURN | Depends on the type of the turn. This is when the player end the turn on its own
+USE_APOTHECARY = 27 | APOTHECARY_USED_KO / CASUALTY_APOTHECARY | The outcome depends on if it is a casualty or a knock out. Decrease the number of apothecaries
+USE_SKILL = 28 | SKILL_USED | Other reports based on the context
+DONT_USE_SKILL = 29 | - | No report 
+CONTINUE = 35 | - | As none action, no report
+SELECT_PLAYER = 37 | |
+SELECT_NONE = 38 | - | no report
+DONT_USE_APOTHECARY = 40 | APOTHECARY_USED_KO | This does not decrease the number of apotecaries
+DONT_USE_REROLL = 42
+SELECT_FIRST_ROLL = 41 | BADLY_HURT / MISS_NEXT_GAME / DEAD | Depends on the available effect and the outcome selected
+SELECT_SECOND_ROLL = 42 | BADLY_HURT / MISS_NEXT_GAME / DEAD | Depends on the available effect and the outcome selected
+STAND_UP = 43 | SKILL_USED / STAND_UP / FAILED_STAND_UP | Players can use skill
+PUSH = 44 | |
+SELECT_ATTACKER_DOWN = 46 | ACTION_SELECT_DIE | Action is in the roll. Effecto of the choise can follow
+SELECT_BOTH_DOWN = 47 | ACTION_SELECT_DIE | Action is in the roll. Effecto of the choise can follow
+SELECT_PUSH = 48 | ACTION_SELECT_DIE | Action is in the roll. Effecto of the choise can follow
+SELECT_DEFENDER_STUMBLES = 49 | ACTION_SELECT_DIE | Action is in the roll. Effecto of the choise can follow
+SELECT_DEFENDER_DOWN = 50 | ACTION_SELECT_DIE | Action is in the roll. Effecto of the choise can follow
+SETUP_FORMATION_WEDGE = 51 | PLAYER_PLACED | many reports
+SETUP_FORMATION_LINE = 52 | PLAYER_PLACED | many reports
+SETUP_FORMATION_ZONE = 53 | PLAYER_PLACED | many reports
+SETUP_FORMATION_SPREAD = 54 | PLAYER_PLACED | many reports
+FOLLOW_UP = 55 | FOLLOW_UP | 
+LEAP = 56 | SUCCESSFUL_LEAP / FAILED_LEAP | Other reports might follow
+STAB = 57 | SKILL_USED / KNOCKED_DOWN / FUMBLE | Other reports might happen
+USE_BRIBE = 58 | BRIBE_USED / SUCCESSFUL_BRIBE / FAILED_BRIBE / PLAYER_EJECTED | 
+DONT_USE_BRIBE = 59 | - | no report, if there is no BRIDE_USED then the action was DONT_USE_BRIDE 
+HYPNOTIC_GAZE = 60 | SUCCESSFUL_HYPNOTIC_GAZE / FAILED_HYPNOTIC_GAZE | Might be reported after the end of the turn
+START_THROW_BOMB = 61 | THROW_BOMB_ACTION_STARTED |
+THROW_BOMB = 62 | INACCURATE_PASS / ACCURATE_PASS | It is a pass
+CATCH_BOMB = 63 | WILL_CATCH_BOMB / BOMB_EXPLODED | Can generate BOMB_HIT and knock down
+DONT_CATCH_BOMB = 63 | WONT_CATCH_BOMB |
+PICKUP_TEAM_MATE = 64 | |
+THROW_TEAM_MATE = 65 | |
+UNDO = 66 | - | no report

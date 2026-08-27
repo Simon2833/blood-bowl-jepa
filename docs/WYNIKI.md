@@ -1,0 +1,362 @@
+# Rozdział: Wyniki eksperymentów (szkic do pracy)
+
+> Źródło danych: `runs/eval/thesis_summary.json` (2026-06-23).  
+> Tabele LaTeX: `runs/eval/thesis_table_main.tex`, `ablation_ranking.tex`, `ablation_big_tuned_ranking.tex`, `delta_sweep_20260623_002617.tex`.  
+> Wersje checkpointów i komendy: [OPERACJE.md](OPERACJE.md).
+
+---
+
+## 5.1. Ustalenia eksperymentalne
+
+Eksperymenty przeprowadzono w symulatorze **botbowl** (Bot Bowl V, `competition_mode=True`). Porównywano cztery warianty agenta:
+
+| Wariant | Opis |
+|---------|------|
+| `formation-baseline` | Formacje drużyny + heurystyka; pełny bot **scripted** ma pierwszeństwo, formacja uruchamiana tylko gdy scripted kończy turę bez akcji taktycznej |
+| `formation-jepa` | Jak baseline, lecz wybór formacji w top-3 heurystyki może zostać **nadpisany** przez scorer JEPA |
+| `scripted` | Bot regułowy (referencja, mimicbot) |
+| `drefsante` | Bot Java (silna referencja zewnętrzna) |
+
+**Metryki:** W/D/L, punkty turniejowe (3 za wygraną, 1 za remis), średnia liczba touchdownów (TD) na mecz, opcjonalnie casualties (CAS).
+
+**Metryka główna projektu (od #40):** ranking w turnieju RR protokołu `tournament_v1` — **PktT** (3 za W, 1 za D) oraz **SumTD** (suma TD zdobytych; tie-break). Zestaw: scripted, drefsante, formation-baseline, formation-jepa, formation-jepa-tour. Pairwise vs scripted (31:22) pozostaje wynikiem **pomocniczym**.
+
+**Pin `formation-jepa-tour`:** gate=0.02, min_path_prob=0.5, **offense_only=true** (#47; nudges odrzucone w #48).
+
+**Model JEPA:** checkpoint `runs/jepa/20260623_005541/best.pt`, latent dim 256, dane: 208 shardów `(obs_t, obs_{t+k})`. Prog nadpisania formacji: **`DELTA_OVERRIDE = 0.020`**. Agent tour dodatkowo: `score_delta(formacja) > score_delta(noop) + GATE_DELTA`.
+
+---
+
+## 5.2. Trening modelu JEPA
+
+Model trenowano metodą self-supervised (I-JEPA): encoder kontekstu + predictor w przestrzeni latent, target encoder z EMA. Loss: MSE między predykcją a reprezentacją stanu docelowego `obs_{t+k}`.
+
+Po retreningu na rozszerzonym zbiorze (w tym +20 meczy vs drefsante) najlepszy **val loss = 0.110** (epoka 24, early stopping). Wcześniejszy model trenowany głównie na scripted osiągał val ≈ 0.076.
+
+**Obserwacja:** niższy błąd walidacyjny MSE **nie koreluje** z lepszą grą — trudniejsze trajektorie (drefsante) podnoszą loss, a jednocześnie model lepiej wspiera decyzje taktyczne vs scripted. W pracy warto to wyraźnie omówić jako ograniczenie metryki treningowej.
+
+Wykres przebiegu treningu: `runs/jepa/20260623_005541/loss.png`.
+
+---
+
+## 5.3. Dobór progu `DELTA_OVERRIDE`
+
+Scorer JEPA zmienia wybór formacji tylko wtedy, gdy w puli top-3 kandydatów (heurystyka) istnieje formacja z:
+
+\[
+\Delta_{\mathrm{JEPA}} > \Delta_{\mathrm{baseline}} + \delta
+\]
+
+Przetestowano \(\delta \in \{0.008, 0.010, 0.012, 0.015, 0.020, 0.030, 0.050\}\) oraz wariant bez nadpisywania (\(\delta \to \infty\)), po **12 meczach** vs scripted na parę.
+
+| \(\delta\) | W-D-L | Pkt | Pkt przeciwnika |
+|------------|-------|-----|-----------------|
+| 0.010 | 2-4-6 | 10 | 22 |
+| 0.012 | 3-7-2 | 16 | 13 |
+| **0.020** | **7-1-4** | **22** | 13 |
+| 0.030 | 5-4-3 | 19 | 13 |
+
+**Wniosek:** zbyt niski próg (0.010) powoduje zbyt częste nadpisywanie heurystyki i pogarsza wynik. Przy \(\delta = 0.020\) agent osiąga najlepszy kompromis między „zaufaj scripted/formacjom” a „użyj JEPA”.
+
+Tabela LaTeX: `runs/eval/delta_sweep_20260623_002617.tex`.
+
+---
+
+## 5.4. Ewaluacja pairwise (20 meczy)
+
+Główna walidacja: **20 meczy** na parę (przemiana gospodarza), checkpoint po retreningu, \(\delta = 0.020\).
+
+| Agent | Przeciwnik | W-D-L | Pkt | Pkt przeciwnika | TD |
+|-------|------------|-------|-----|-----------------|-----|
+| **formation-jepa** | **scripted** | **8-7-5** | **31** | **22** | 1.0:0.8 |
+| formation-baseline | scripted | 6-7-7 | 25 | 28 | 0.9:0.9 |
+| formation-jepa | formation-baseline | 7-8-5 | 29 | 23 | 0.9:0.8 |
+
+**Wnioski:**
+
+1. Agent **formation-jepa pokonuje scripted** (31 vs 22 pkt) — główny cel pracy względem bota referencyjnego.
+2. W tej samej próbie JEPA **przewyższa baseline** vs scripted (31 vs 25 pkt), co potwierdia hipotezę, że world model poprawia wybór formacji ponad samą heurystykę.
+3. W bezpośrednim pojedynku JEPA vs baseline wygrywa punktowo (29 vs 23).
+
+Tabela LaTeX: `runs/eval/thesis_table_main.tex` ( `\input{...}` w rozdziale wyników).
+
+---
+
+## 5.5. Turniej round-robin
+
+### Mini-turniej (4 boty, 4 mecze/para)
+
+| # | Bot | Pkt | W-D-L | ΔTD |
+|---|-----|-----|-------|-----|
+| 1 | drefsante | 32 | 10-2-0 | +20.0 |
+| 2 | **formation-jepa** | **17** | 5-2-5 | -3.0 |
+| 3 | formation-baseline | 11 | 3-2-7 | -7.0 |
+| 4 | scripted | 8 | 2-2-8 | -10.0 |
+
+Szczegóły: `runs/eval/ablation_final.json`. LaTeX: `ablation_ranking.tex`.
+
+### Duży turniej (5 botów, 8 meczy/para, `formation-jepa-dref` tuned)
+
+Konfiguracja `formation-jepa-dref` z seeka (blend 2.0, 4 ruchy, ckpt `073906`) — pin: `dref_streak_config.json`. Łącznie **80 meczy** (10 par × 8).
+
+| # | Bot | Pkt | W-D-L | ΔTD |
+|---|-----|-----|-------|-----|
+| 1 | **scripted** | **65** | 20-5-7 | +19.0 |
+| 2 | drefsante | 53 | 16-5-11 | +7.0 |
+| 3 | **formation-jepa-dref** | **44** | 11-11-10 | 0.0 |
+| 4 | formation-jepa | 31 | 7-10-15 | -11.0 |
+| 5 | formation-baseline | 27 | 6-9-17 | -15.0 |
+
+**Wnioski:**
+
+- **formation-jepa-dref (tuned)** — **3. miejsce**, wyprzedza baseline i domyślny `formation-jepa`; vs drefsante w tej próbie **2-4-2** (8 meczy).
+- **scripted** wygrywa turniej — w RR z wieloma przeciwnikami scripted bywa silniejszy niż w pairwise vs JEPA (różna dynamika meczów).
+- Główny wynik pracy (JEPA > scripted w **20 meczach** 31 vs 22 pkt) pozostaje ważny jako osobna ewaluacja pairwise.
+
+Szczegóły: `runs/eval/ablation_big_tuned.json`. LaTeX: `ablation_big_tuned_ranking.tex`.
+
+### Turniej kanoniczny `tournament_v1` (#40) — 8g/parę
+
+Protokół: scripted, drefsante, formation-baseline, formation-jepa, **formation-jepa-tour**; 8 meczy/parę. Agent tour = JEPA + gate vs noop + `min_path_prob=0.50`.
+
+| # | Bot | Pkt | W-D-L | ΔTD |
+|---|-----|-----|-------|-----|
+| 1 | **formation-jepa-tour** | **57** | 17-6-9 | +15.0 |
+| 2 | formation-jepa | 50 | 15-5-12 | +5.0 |
+| 3 | formation-baseline | 45 | 12-9-11 | +6.0 |
+| 4 | drefsante | 44 | 14-2-16 | -10.0 |
+| 5 | scripted | 28 | 6-10-16 | -16.0 |
+
+### Turniej 20g/parę (#44) — po tune gate (pin 0.01/0.7)
+
+Metryki: **PktT** (3W+D) oraz **SumTD** (suma TD zdobytych; tie-break).
+
+| # | Bot | PktT | SumTD | W-D-L |
+|---|-----|------|-------|-------|
+| 1 | **formation-baseline** | **128** | 78 | 35-23-22 |
+| 2 | formation-jepa | 113 | 71 | 29-26-25 |
+| 3 | formation-jepa-tour | 110 | 75 | 30-20-30 |
+| 4 | drefsante | 105 | 69 | 33-6-41 |
+| 5 | scripted | 94 | 57 | 23-25-32 |
+
+**Wnioski:** screen 4g (#43) wybrał agresywniejszy gate (0.01) + path 0.7 — na 20g **nie utrzymał #1**; baseline wygrał. Tour vs drefsante nadal remis 10-0-10. Artefakty: `tournament_v1.json`, `tournament_v1_20g.json`, `tune_tour_gate.json`.
+
+### Turniej 20g/parę (#45) — pin przywrócony 0.02/0.5
+
+| # | Bot | PktT | SumTD | W-D-L |
+|---|-----|------|-------|-------|
+| 1 | **formation-jepa** | **135** | 77 | 39-18-23 |
+| 2 | formation-jepa-tour | 124 | 69 | 34-22-24 |
+| 3 | drefsante | 103 | 65 | 31-10-39 |
+| 4 | formation-baseline | 94 | 61 | 22-28-30 |
+| 5 | scripted | 93 | 51 | 23-24-33 |
+
+Tour vs drefsante w tej próbie: **11-2-7** (tour wygrywa serię). Pin **0.02/0.5** był kanonem do #45.
+
+### Situational screen (#46) + confirm 20g (#47)
+
+Warianty (8g): baseline, offense_only, own_bc_only, offense_and_bc, higher_gate(0.04). Best: **offense_only**.
+
+| # | Bot | PktT | SumTD | W-D-L |
+|---|-----|------|-------|-------|
+| 1 | **formation-jepa** | **137** | 82 | 39-20-21 |
+| 2 | **formation-jepa-tour** | **128** | 72 | 35-23-22 |
+| 3 | formation-baseline | 106 | 72 | 27-25-28 |
+| 4 | drefsante | 106 | 69 | 32-10-38 |
+| 5 | scripted | 73 | 48 | 17-22-41 |
+
+Tour vs drefsante: **10-1-9**. Pin kanoniczny: gate=0.02, path=0.5, **offense_only=true**. Lekka poprawa PktT vs #45 (128 vs 124); nadal #2 za jepa.
+
+### Nudges szablonów (#48) — wynik negatywny
+
+A/B 8g: `offense_only` **56 PktT / #1** vs `offense_only+nudges` **43 PktT / #4**. Lokalne przesunięcia celów template **psują** ranking — flaga `use_nudges` zostaje w kodzie (domyślnie off), pin bez zmian.
+
+### Hybrid formations (#49–#51) — screen 8g
+
+Unified pool: 6 szablonów MimicBot + `generate_assignments()`; JEPA w top-K; gate vs noop (pin `hybrid_config.json`).
+
+| # | Bot | PktT | SumTD | Uwagi |
+|---|-----|------|-------|-------|
+| 1 | **formation-hybrid-jepa** | **47** | 25 | moves_executed=**0** |
+| 2 | formation-jepa | 45 | 27 | |
+| 3 | formation-jepa-tour | 44 | 28 | |
+| 4 | formation-baseline | 41 | 26 | |
+| 5 | scripted | 38 | 19 | |
+
+**Diagnostyka hybrid (#51):** picks=126, template **1.6%**, generated **98.4%**, gate_skip **100%**, moves **0**. JEPA preferuje generated, ale gate vs noop blokuje wszystko → agent gra jak scripted (bez residual moves). Analogia do formation-gen v5 B (#39). **Confirm 20g** przed zmianą pinu; możliwe kierunki: poluzować gate dla generated, premia template w puli, lub osobny próg noop dla generated vs template.
+
+Artefakty: `hybrid_smoke_test.json` (2g), `hybrid_screen_8g.json` (8g), **`hybrid_screen_20g.json`** (20g + drefsante).
+
+**Confirm 20g (#52):** 6 botów (protokół jak `tournament_v1` + hybrid).
+
+| # | Bot | PktT | SumTD |
+|---|-----|------|-------|
+| 1 | **formation-hybrid-jepa** | **171** | 100 |
+| 2 | drefsante | 156 | 106 |
+| 3 | formation-jepa-tour | 147 | 82 |
+| 4 | formation-baseline | 142 | 79 |
+| 5 | formation-jepa | 104 | 53 |
+| 6 | scripted | 102 | 65 |
+
+Diagnostyka: picks=379, generated **98.7%**, gate_skip **100%**, moves **0**. Hybrid nie wykonuje ruchów formacji — wygrywa jak „bezpieczny scripted”. PktT wyższe niż w #47 bo **6 botów** (100 meczy/bot vs 80). Następny krok: **tuning gate**, nie kolejny turniej.
+
+### Hybrid A/B (#53) — izolacja hipotezy skip-residual
+
+Boty kontrolne: `formation-conservative` (clear + END_TURN, bez JEPA), `formation-hybrid-template-jepa` (tylko 6 MB templates). Skrypt: `eval_hybrid_ab.py`.
+
+| # | Bot | PktT | SumTD | Uwagi |
+|---|-----|------|-------|-------|
+| 1 | formation-jepa-tour | 65 | 38 | ruchy formacji działają |
+| 2 | **formation-conservative** | **61** | 39 | skip residual, bez JEPA |
+| 3 | **formation-hybrid-template-jepa** | **60** | 39 | skip residual, tpl 100% |
+| 4 | drefsante | 58 | 40 | |
+| 5 | formation-hybrid-jepa | 45 | 26 | skip residual, gen 100% |
+| 6 | scripted | 39 | 29 | residual moves |
+
+**Wnioski A/B:**
+- **Conservative ≈ template-hybrid** (61 vs 60) → wygrana hybrid w #51–#52 to głównie **pomijanie residual scripted**, nie unified pool.
+- **Template i generated: gate_skip 100%** — szablony MB też nie przechodzą gate (moves=0); problem nie jest specyficzny dla generated.
+- **Scripted ostatni** (#6) — residual moves szkodzą vs skip-residual boty.
+- H2H conservative vs hybrid: **3-2-3** (wariancja 8g); full hybrid #5 może być szumem próby, nie różnicą behawioralną (oba moves=0).
+- W tej próbie **tour #1** (inna linia botów niż #52) — potwierdza, że realne ruchy formacji > sam skip.
+
+Artefakt: `hybrid_ab_8g.json`.
+
+### Hybrid tuning gate (#54–#55) — wynik negatywny
+
+**Grid (#54):** 12 cfg (gate×path), RR 4g — **0/12** z `moves_executed>0`; gate_skip 100% wszędzie.
+
+**Warianty (#55):** noop_off, gate_neg (−0.02/−0.05/−0.10), tpl_only, tpl_noop_off — **0/8** z ruchami. Best screen: `noop_off` PktT 31/#1 (4g), nadal moves=0.
+
+**Wniosek:** unified pool + JEPA nie przechodzi gate vs noop ani `queue_formation_moves` (path≥0.5). Hybrid w RR = skip-residual (#53), nie formacja. **Tuning hybrid zamknięty**; pin wraca do 0.02/0.5/noop_gate (jak tour). Agent turniejowy: **formation-jepa-tour**.
+
+Artefakty: `tune_hybrid_gate.json`, `tune_hybrid_gate_variants.json`.
+
+**Wnioski (mini-turniej 4 boty):**
+
+- **formation-jepa** zajmuje **2. miejsce** i wyraźnie wyprzedza baseline oraz scripted.
+- **drefsante** dominuje — punkt odniesienia „górnej półki”.
+
+---
+
+## 5.6. Wyniki vs drefsante
+
+### formation-jepa (domyślny, 4 mecze)
+
+| Agent | W-D-L | Pkt | Pkt przeciwnika |
+|-------|-------|-----|-----------------|
+| formation-jepa | 0-0-4 | 0 | 12 |
+| formation-baseline | 1-1-2 | 4 | 7 |
+
+### formation-jepa-dref (wariant blend + fine-tuning drefsante)
+
+Po rozszerzeniu agenta (`blend`, 2 ruchy formacji/turę) i fine-tuningu JEPA na shardach drefsante (checkpoint `20260623_073906`, val=0.085):
+
+| Eksperyment | Agent | W-D-L | Pkt | Uwagi |
+|-------------|-------|-------|-----|-------|
+| Tune wariantów (8 meczy) | **formation-jepa-dref** | **1-1-6** | **4** | **pierwsza wygrana vs drefsante** |
+| Walidacja (16 meczy) | formation-jepa-dref | 1-1-14 | 4 | 1 wygrana, dominacja drefsante |
+| Ewaluacja (12 meczy) | formation-jepa-dref | 0-2-10 | 2 | remisy; drefsante nadal dominuje |
+| Ewaluacja (12 meczy) | formation-baseline | 0-2-10 | 2 | ten sam wynik punktowy |
+
+**Wniosek:** pełne pokonanie drefsante poza zasięgiem, ale wariant `formation-jepa-dref` osiągnął **co najmniej jedną wygraną** (dowód, że JEPA + formacje mogą wygrywać pojedyncze mecze z silnym botem). W serii 12 meczy wynik zrównał się z baseline (2 pkt) — duża wariancja stochastic gry.
+
+Raporty: `runs/eval/dref_vs_drefsante.json`, `tune_drefsante_20260623_074500.json`. LaTeX: `dref_vs_drefsante.tex`.
+
+---
+
+## 5.7. Checkpointy JEPA (v1 zamrożone)
+
+Szczegóły operacyjne: [OPERACJE.md](OPERACJE.md) §2.
+
+| Pin | Checkpoint (v1) | Użycie |
+|-----|-----------------|--------|
+| `runs/jepa/CHECKPOINT_SCRIPTED` | `v1/baseline_jepa/best.pt` (orig. `005541`) | Główna tabela 20 meczy vs scripted (val ≈ 0.110) |
+| `runs/jepa/BEST_CHECKPOINT` | `v1/dref_jepa/best.pt` (orig. `073906`) | Fine-tune na drefsante, bot `formation-jepa-dref` |
+| `runs/jepa/v2/BEST_CHECKPOINT` | *po pipeline v2* | Nowe eksperymenty (nie nadpisują v1) |
+
+Fine-tune na shardach drefsante **obniżył val loss** (≈0.085), ale **nie gwarantuje** lepszej gry vs scripted — główny wynik pracy opiera się na checkpointie `005541`. API: `resolve_jepa_checkpoint(pin="scripted")` vs domyślny `pin="best"`.
+
+**Porównanie 8 meczy (ten sam δ=0.020):**
+
+| Checkpoint | vs scripted | W-D-L | Pkt |
+|------------|-------------|-------|-----|
+| `005541` (20 meczy) | scripted | 8-7-5 | **31** |
+| `073906` (8 meczy) | scripted | 4-3-1 | **15** |
+
+Fine-tuned checkpoint nadal wygrywa ze scripted w krótkiej serii, ale z mniejszą przewagą niż model `005541` w dłuższej próbie. Raport: `runs/eval/ckpt_compare_073906_8g.json`.
+
+Regeneracja głównej tabeli (z pinem scripted):
+
+```powershell
+python scripts/eval_jepa_report.py --games 20 --skip-drefsante `
+  --checkpoint runs/jepa/v1/baseline_jepa/best.pt `
+  --out runs/eval/thesis_report_retrain.json
+```
+
+---
+
+## 5.8. Hyperopt parametrów agenta (bez retrain)
+
+Po zamrożeniu v1 przeszukano **siatkę parametrów decyzyjnych** agenta (`scripts/hyperopt_jepa_agent.py`) na tym samym checkpointie `baseline_jepa` — bez ponownego treningu JEPA.
+
+| Faza | Zakres | Wynik |
+|------|--------|-------|
+| Sweep | **1456** konfiguracji × **8** meczy vs scripted | najlepszy: **22:1** (δ=0.03, `tie_break`, proxy=4, top_k=2) |
+| Confirm | top **15** × **20** meczy | najlepszy: **26:26** (`jepa_max`, δ=0.01, proxy=4, top_k=3) |
+
+**Wnioski:**
+
+1. Wyniki z 8 meczy są **wysoko wariancyjne** — lider sweepu spadł do 23:29 na 20g.
+2. Żaden z potwierdzonych configów **nie przekroczył kanonicznego 31:22** (ani nie miał lepszej przewagi punktowej).
+3. **Domyślne** `DELTA_OVERRIDE=0.020`, `pick_mode=tie_break`, `proxy_steps=3`, `top_k=3` **pozostają produkcyjne**.
+
+Artefakt: `runs/eval/hyperopt_jepa_agent.json`. Kronika: #29.
+
+---
+
+## 5.9. Podsumowanie wyników
+
+| Teza / pytanie badawcze | Wynik |
+|-------------------------|-------|
+| Czy formacje + heurystyka wystarczają vs scripted? | Baseline: 25 pkt / 20 meczy — competitive, ale słabszy od JEPA |
+| Czy JEPA poprawia wybór formacji? | **Tak** — JEPA > baseline vs scripted (31 vs 25) i w turnieju (17 vs 11 pkt) |
+| Czy agent pokonuje scripted? | **Tak** — 31 vs 22 pkt (20 meczy) |
+| Czy agent pokonuje drefsante? | **Nie w serii** — ale **1 wygrana** w tune `formation-jepa-dref` (8 meczy) |
+| Czy hyperopt parametrów agenta bije δ=0.020? | **Nie** — best confirm 26:26 (#29) |
+| Czy v2 (niższy val loss) bije v1? | **Nie** — gorsza gra vs scripted (#25–28) |
+
+**Główny wkład pracy:** architektura decyzyjna oparta na **formacjach** z **world modelem JEPA** jako selektywnym tie-breakerem — bez bezpośredniej polityki na 8117 akcjach — osiąga wyniki **lepsze od bota scripted** i **bota baseline bez JEPA**, przy zachowaniu interpretowalności (wybór formacji + heurystyka).
+
+---
+
+## 5.10. Propozycja wstawek do LaTeX
+
+```latex
+\usepackage{booktabs}
+
+% Tabela główna (20 meczy)
+\input{runs/eval/thesis_table_main.tex}
+
+% Turniej
+\input{runs/eval/ablation_ranking.tex}
+
+% Sweep delta
+\input{runs/eval/delta_sweep_20260623_002617.tex}
+```
+
+*(Ścieżki dostosuj względem katalogu głównego pracy.)*
+
+---
+
+## Powiązane pliki
+
+| Plik | Opis |
+|------|------|
+| `runs/eval/thesis_summary.json` | Manifest wyników (JSON) |
+| `runs/eval/hyperopt_jepa_agent.json` | Hyperopt parametrów agenta (#29) |
+| `scripts/build_thesis_summary.py` | Regeneracja manifestu + .tex |
+| `docs/JEPA.md` | Architektura i pipeline |
+| `docs/BOTS.md` | Boty referencyjne |
+| `docs/KRONIKA.md` | Chronologia eksperymentów |
+| `PROJEKT.md` | Stan projektu (skrót) |

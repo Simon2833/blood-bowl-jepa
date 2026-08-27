@@ -1,0 +1,14 @@
+competitor-a: 
+  name: mnms
+  team: human
+  hostname: gianluca-HP-15
+  port: 5000
+  token: '1234'
+competitor-b: 
+  name: mnms
+  team: human
+  hostname: gianluca-HP-15
+  port: 6000
+  token: '1234'
+num_games: 1
+config: bot-bowl

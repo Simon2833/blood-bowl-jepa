@@ -1,0 +1,5 @@
+numpy==1.18.1
+argparse==1.4.0
+pyyaml==6.0.0
+torch==1.11.0
+git+https:///github.com/njustesen/botbowl@main

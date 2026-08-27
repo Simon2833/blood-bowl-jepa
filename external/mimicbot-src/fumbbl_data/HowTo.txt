@@ -1,0 +1,8 @@
+1. filter contents of the excel sheet to match bot bowl conditions (only human teams)
+2. install fumbblreplay from https://fumbbl.com using zip
+3. execute the following python code in our repo:
+        import fumbblreplay
+        import json
+        test = fumbblreplay.get_replay_data(#replay_id)
+        with open("test.json","wt") as file: json.dump(test, file, indent = 4)
+IMPORTANT: the replay id in the excel sheet has a 0 at the end that needs to be cut off! In case there still are errors check fumbbl website for true id.

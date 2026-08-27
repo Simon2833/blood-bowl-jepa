@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+runs/
+checkpoints/
+data/
+.DS_Store
+.cursor/
+*.log
+
+# Locki lokalne
+runs/eval/.hyperopt_jepa_agent.lock
+
+# Zewnętrzne — duże binaria / duplikaty
+external/botbowl-ref/
+external/**/tmp/
+external/**/*.jar
+external/**/weights/
+external/**/.venv/
+external/**/models/*.pt
+external/**/scripted_dataset/

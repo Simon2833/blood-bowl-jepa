@@ -1,0 +1,10 @@
+# Python 3.11 (botbowl pinuje numpy==1.24.3; 3.12 nie działa)
+git+https://github.com/njustesen/botbowl.git
+tabulate>=0.9.0
+# PyTorch — mimicbot BC + później JEPA
+torch
+joblib
+tqdm
+matplotlib
+# drefsante (Java bridge)
+pyjnius
