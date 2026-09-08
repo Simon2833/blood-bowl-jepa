@@ -117,6 +117,7 @@ def pick_best_hybrid_jepa(
     pick_mode: str = "tie_break",
     blend_weight: float = 0.75,
     templates_only: bool = False,
+    template_bias: float = 0.0,
 ) -> tuple[dict[Player, Square], float, FilterStats, str, float]:
     """JEPA-informed pick from hybrid pool.
 
@@ -137,6 +138,8 @@ def pick_best_hybrid_jepa(
     for assignment, h in ranked:
         j = scorer.score_delta(game, team, assignment)
         source = _source_for(source_by_fp, assignment)
+        if template_bias and source in ("template", "template_nudge"):
+            j += template_bias
         rows.append((assignment, h, j, source))
 
     hs = [r[1] for r in rows]

@@ -134,28 +134,53 @@ def load_formation_hybrid_jepa(checkpoint: Path | None = None) -> None:
     pin_path = ROOT / "runs" / "eval" / "hybrid_config.json"
     gate_delta = 0.020
     min_path_prob = 0.50
+    exec_path_prob: float | None = None
     offense_only = True
     top_k = 8
     noop_gate = True
     templates_only = False
+    pick_mode = "tie_break"
+    blend_weight = 0.75
+    max_formation_moves = 1
+    gate_delta_template: float | None = None
+    gate_delta_generated: float | None = None
+    template_bias = 0.0
     if pin_path.is_file():
         import json
 
         pin = json.loads(pin_path.read_text(encoding="utf-8"))
         gate_delta = float(pin.get("gate_delta", gate_delta))
         min_path_prob = float(pin.get("min_path_prob", min_path_prob))
+        if "exec_path_prob" in pin:
+            exec_path_prob = float(pin["exec_path_prob"])
         offense_only = bool(pin.get("offense_only", offense_only))
         top_k = int(pin.get("top_k", top_k))
         noop_gate = bool(pin.get("noop_gate", noop_gate))
         templates_only = bool(pin.get("templates_only", templates_only))
+        pick_mode = str(pin.get("pick_mode", pick_mode))
+        blend_weight = float(pin.get("blend_weight", blend_weight))
+        max_formation_moves = int(pin.get("max_formation_moves", max_formation_moves))
+        if "gate_delta_template" in pin and pin["gate_delta_template"] is not None:
+            gate_delta_template = float(pin["gate_delta_template"])
+        if "gate_delta_generated" in pin and pin["gate_delta_generated"] is not None:
+            gate_delta_generated = float(pin["gate_delta_generated"])
+        template_bias = float(pin.get("template_bias", template_bias))
     FormationHybridJepaBot.TEMPLATES_ONLY = templates_only
     FormationHybridJepaBot.register_bot(
         ckpt,
         gate_delta=gate_delta,
         min_path_prob=min_path_prob,
+        exec_path_prob=exec_path_prob,
         noop_gate=noop_gate,
         offense_only=offense_only,
         top_k=top_k,
+        templates_only=templates_only,
+        pick_mode=pick_mode,
+        blend_weight=blend_weight,
+        max_formation_moves=max_formation_moves,
+        gate_delta_template=gate_delta_template,
+        gate_delta_generated=gate_delta_generated,
+        template_bias=template_bias,
     )
 
 

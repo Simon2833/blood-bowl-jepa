@@ -222,15 +222,40 @@ Boty kontrolne: `formation-conservative` (clear + END_TURN, bez JEPA), `formatio
 
 Artefakt: `hybrid_ab_8g.json`.
 
-### Hybrid tuning gate (#54–#55) — wynik negatywny
+### Hybrid tuning gate (#54–#55) — wynik negatywny (przed fixem pin)
 
 **Grid (#54):** 12 cfg (gate×path), RR 4g — **0/12** z `moves_executed>0`; gate_skip 100% wszędzie.
 
 **Warianty (#55):** noop_off, gate_neg (−0.02/−0.05/−0.10), tpl_only, tpl_noop_off — **0/8** z ruchami. Best screen: `noop_off` PktT 31/#1 (4g), nadal moves=0.
 
-**Wniosek:** unified pool + JEPA nie przechodzi gate vs noop ani `queue_formation_moves` (path≥0.5). Hybrid w RR = skip-residual (#53), nie formacja. **Tuning hybrid zamknięty**; pin wraca do 0.02/0.5/noop_gate (jak tour). Agent turniejowy: **formation-jepa-tour**.
+**Uwaga (#56):** wynik #54–#55 był zafałszowany — `make_bot()` woła `load_formation_hybrid_jepa()` i nadpisywał pin przy każdym meczu; noop_off nigdy nie działał. Naprawione w sweep v2 (zapis pin przed eval).
 
 Artefakty: `tune_hybrid_gate.json`, `tune_hybrid_gate_variants.json`.
+
+### Hybrid sweep v2 (#56) — ruchy formacji wymuszone
+
+Skrypt: `scripts/tune_hybrid_sweep.py`. RR **8g/parę**, boty: scripted, baseline, tour, hybrid, drefsante. Metryka: moves_executed → PktT.
+
+| name | moves | PktT | #RR | gate_skip | exec_fail | Uwagi |
+|------|-------|------|-----|-----------|-----------|-------|
+| **gate_neg05** | **80** | 56 | 1 | 0% | 97 | gate_delta=−0.05, noop_gate on |
+| tpl_only_force | 54 | 53 | 1 | 0% | 57 | templates 100% |
+| pick_blend | 36 | 49 | 3 | 0% | 82 | |
+| force_exec_lo | 6 | 56 | 1 | 0% | 122 | max_moves=2 |
+| pick_jepa_max | 3 | 57 | 1 | 0% | 138 | |
+| force_exec_hi | 3 | 56 | 1 | 0% | 112 | exec_path=0.9 |
+| topk_16 / force_noop_off | 2 | 47/46 | 2/3 | 0% | 107/135 | |
+| pin_baseline | 0 | 59 | 1 | **100%** | 0 | kontrola #49 |
+| topk_3 | 0 | 37 | 5 | 0% | **100%** | exec bottleneck |
+
+**Wnioski #56:**
+- **8/10 cfg** z `moves>0` — sukces fazy 1 (minimum spełnione).
+- Bottleneck #49–#55: gate vs noop (100% skip przy pin); po wyłączeniu gate lub gate_neg — głównie **exec_fail** (TZ/path w `queue_formation_moves`).
+- **gate_neg05** (−0.05): najwięcej ruchów (80), nadal #1 PktT w RR — kandydat do fazy confirm.
+- **tpl_only**: 54 ruchów (szablony MB przechodzą exec lepiej niż generated).
+- Agent turniejowy bez zmian: **formation-jepa-tour**.
+
+Artefakt: `tune_hybrid_sweep_8g.json`.
 
 **Wnioski (mini-turniej 4 boty):**
 

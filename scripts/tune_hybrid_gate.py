@@ -97,18 +97,22 @@ def _apply_hybrid_cfg(
     min_path_prob: float,
     noop_gate: bool = True,
     templates_only: bool = False,
+    exec_path_prob: float | None = None,
 ) -> None:
+    pin = {
+        "gate_delta": gate_delta,
+        "min_path_prob": min_path_prob,
+        "noop_gate": noop_gate,
+        "templates_only": templates_only,
+        "offense_only": True,
+        "top_k": 8,
+        "source": "tune_hybrid_gate",
+    }
+    if exec_path_prob is not None:
+        pin["exec_path_prob"] = exec_path_prob
+    PIN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PIN_PATH.write_text(json.dumps(pin, indent=2, ensure_ascii=False), encoding="utf-8")
     load_formation_hybrid_jepa()
-    ckpt = resolve_jepa_checkpoint(pin="scripted")
-    FormationHybridJepaBot.TEMPLATES_ONLY = templates_only
-    FormationHybridJepaBot.register_bot(
-        ckpt,
-        gate_delta=gate_delta,
-        min_path_prob=min_path_prob,
-        noop_gate=noop_gate,
-        offense_only=True,
-        top_k=8,
-    )
     FormationHybridJepaBot.reset_source_stats()
 
 

@@ -36,10 +36,14 @@ class FormationHybridJepaBot(FormationBaselineBot):
     BLEND_WEIGHT = 0.75
     MAX_FORMATION_MOVES = 1
     MIN_PATH_PROB = 0.50
+    EXEC_PATH_PROB: float | None = None
     MAX_AVG_DIST = 8.0
     NOOP_GATE = True
     OFFENSE_ONLY = True
     TEMPLATES_ONLY = False
+    GATE_DELTA_TEMPLATE: float | None = None
+    GATE_DELTA_GENERATED: float | None = None
+    TEMPLATE_BIAS = 0.0
 
     SOURCE_STATS: dict[str, int] = {
         "template": 0,
@@ -49,6 +53,7 @@ class FormationHybridJepaBot(FormationBaselineBot):
     }
     PICKS = 0
     GATE_SKIPS = 0
+    EXEC_FAILS = 0
     MOVES_EXECUTED = 0
 
     def __init__(self, name: str | None = None):
@@ -79,6 +84,7 @@ class FormationHybridJepaBot(FormationBaselineBot):
             pick_mode=self.PICK_MODE,
             blend_weight=self.BLEND_WEIGHT,
             templates_only=self.TEMPLATES_ONLY,
+            template_bias=self.TEMPLATE_BIAS,
         )
         if not assignment:
             return False
@@ -92,10 +98,16 @@ class FormationHybridJepaBot(FormationBaselineBot):
             if not noop:
                 return False
             noop_j = self._scorer.score_delta(game, self.my_team, noop)
-            if j <= noop_j + self.GATE_DELTA:
+            gate_delta = self._gate_delta_for_source(source)
+            if j <= noop_j + gate_delta:
                 self.__class__.GATE_SKIPS += 1
                 return False
 
+        exec_path = (
+            self.MIN_PATH_PROB
+            if self.EXEC_PATH_PROB is None
+            else self.EXEC_PATH_PROB
+        )
         self._formation_targets = assignment
         moved = queue_formation_moves(
             game,
@@ -104,11 +116,20 @@ class FormationHybridJepaBot(FormationBaselineBot):
             self.actions,
             path_to_moves=_path_to_move_actions(),
             max_moves=self.MAX_FORMATION_MOVES,
-            min_path_prob=self.MIN_PATH_PROB,
+            min_path_prob=exec_path,
         )
         if moved:
             self.__class__.MOVES_EXECUTED += 1
+        else:
+            self.__class__.EXEC_FAILS += 1
         return moved
+
+    def _gate_delta_for_source(self, source: str) -> float:
+        if source in ("template", "template_nudge") and self.GATE_DELTA_TEMPLATE is not None:
+            return self.GATE_DELTA_TEMPLATE
+        if source == "generated" and self.GATE_DELTA_GENERATED is not None:
+            return self.GATE_DELTA_GENERATED
+        return self.GATE_DELTA
 
     @classmethod
     def reset_source_stats(cls) -> None:
@@ -116,6 +137,7 @@ class FormationHybridJepaBot(FormationBaselineBot):
             cls.SOURCE_STATS[k] = 0
         cls.PICKS = 0
         cls.GATE_SKIPS = 0
+        cls.EXEC_FAILS = 0
         cls.MOVES_EXECUTED = 0
 
     @classmethod
@@ -124,14 +146,19 @@ class FormationHybridJepaBot(FormationBaselineBot):
         tpl = cls.SOURCE_STATS["template"] + cls.SOURCE_STATS["template_nudge"]
         gen = cls.SOURCE_STATS["generated"]
         chosen = tpl + gen + cls.SOURCE_STATS["unknown"]
+        passed_gate = max(picks - cls.GATE_SKIPS, 0)
         return {
             **cls.SOURCE_STATS,
             "picks": cls.PICKS,
             "gate_skips": cls.GATE_SKIPS,
+            "exec_fails": cls.EXEC_FAILS,
             "moves_executed": cls.MOVES_EXECUTED,
             "pct_template": round(100.0 * tpl / chosen, 1) if chosen else 0.0,
             "pct_generated": round(100.0 * gen / chosen, 1) if chosen else 0.0,
             "gate_skip_rate": round(100.0 * cls.GATE_SKIPS / picks, 1),
+            "exec_fail_rate": round(100.0 * cls.EXEC_FAILS / passed_gate, 1)
+            if passed_gate
+            else 0.0,
         }
 
     @classmethod
@@ -145,10 +172,15 @@ class FormationHybridJepaBot(FormationBaselineBot):
         blend_weight: float = 0.75,
         max_formation_moves: int = 1,
         min_path_prob: float = 0.50,
+        exec_path_prob: float | None = None,
         max_avg_dist: float = 8.0,
         noop_gate: bool = True,
         offense_only: bool = True,
         proxy_steps: int = 3,
+        gate_delta_template: float | None = None,
+        gate_delta_generated: float | None = None,
+        template_bias: float = 0.0,
+        templates_only: bool = False,
     ) -> None:
         ckpt = (
             resolve_jepa_checkpoint(checkpoint)
@@ -162,9 +194,14 @@ class FormationHybridJepaBot(FormationBaselineBot):
         cls.BLEND_WEIGHT = blend_weight
         cls.MAX_FORMATION_MOVES = max_formation_moves
         cls.MIN_PATH_PROB = min_path_prob
+        cls.EXEC_PATH_PROB = exec_path_prob
         cls.MAX_AVG_DIST = max_avg_dist
         cls.NOOP_GATE = noop_gate
         cls.OFFENSE_ONLY = offense_only
+        cls.GATE_DELTA_TEMPLATE = gate_delta_template
+        cls.GATE_DELTA_GENERATED = gate_delta_generated
+        cls.TEMPLATE_BIAS = template_bias
+        cls.TEMPLATES_ONLY = templates_only
         clear_jepa_scorer_cache()
         import mag_bb.agents.jepa_scorer as js
 
@@ -187,4 +224,5 @@ class FormationHybridTemplateJepaBot(FormationHybridJepaBot):
     }
     PICKS = 0
     GATE_SKIPS = 0
+    EXEC_FAILS = 0
     MOVES_EXECUTED = 0

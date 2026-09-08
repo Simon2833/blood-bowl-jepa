@@ -117,6 +117,7 @@ Implementacja: `select_balanced_shards()` w `src/mag_bb/jepa/dataset.py`
 | **`eval_hybrid.py`** | RR screening hybrid vs tour/jepa (+ diagnostyka źródeł) | `hybrid_screen_*.json` |
 | **`eval_hybrid_ab.py`** | A/B: conservative / hybrid / hybrid-template vs tour, dref, scripted | `hybrid_ab_*.json` |
 | **`tune_hybrid_gate.py`** | Grid + `--variants` gate/path/noop/tpl dla hybrid | `tune_hybrid_gate*.json` |
+| **`tune_hybrid_sweep.py`** | Hybrid v2: top_k, pick_mode, exec_path, 10 cfg × RR 8g + drefsante | `tune_hybrid_sweep_8g.json` |
 | `tune_vs_drefsante.py` | Sweep wariantów vs drefsante | `tune_drefsante_*.json` |
 | `compare_jepa_ckpts.py` | Pairwise v1 vs v2 | `ckpt_compare_*.json` |
 | `build_thesis_summary.py` | Manifest JSON + tabele | `thesis_summary.json` |
@@ -157,8 +158,19 @@ Implementacja: `select_balanced_shards()` w `src/mag_bb/jepa/dataset.py`
 | **`hybrid_screen_20g.json`** | #52 RR 20g + drefsante: hybrid **#1 PktT 171**, dref #2 156; moves=0 |
 | **`hybrid_ab_8g.json`** | #53 A/B 8g: tour #1 65, conservative #2 61, template #3 60; skip-residual potwierdzone |
 | **`tune_hybrid_gate.json`** | #54 grid 12 cfg: **0/12 moves>0** |
-| **`tune_hybrid_gate_variants.json`** | #55 warianty 8 cfg: **0/8 moves>0** — tuning hybrid zamknięty |
+| **`tune_hybrid_gate_variants.json`** | #55 warianty 8 cfg: **0/8 moves>0** (bug pin — naprawiony #56) |
+| **`tune_hybrid_sweep_8g.json`** | #56 sweep v2 10 cfg × 8g: **8/10 moves>0**; best **gate_neg05 80 moves** |
 | `thesis_summary.json` | Agregat pod LaTeX |
+
+### Hybrid sweep v2 (#56)
+
+```powershell
+python scripts/tune_hybrid_sweep.py --games 8 --quiet --out runs/eval/tune_hybrid_sweep_8g.json
+# podzbiór wariantów / wznowienie (zapis częściowy w --out):
+python scripts/tune_hybrid_sweep.py --games 8 --quiet --variants gate_neg05 force_noop_off
+```
+
+Nowe parametry agenta: `EXEC_PATH_PROB`, `EXEC_FAILS`, `GATE_DELTA_TEMPLATE/GENERATED`, `TEMPLATE_BIAS`. Pin `hybrid_config.json` musi być zsynchronizowany — `make_bot()` ładuje go przy każdym meczu.
 
 ### Hyperopt agenta (#29)
 
@@ -207,7 +219,7 @@ python scripts/hyperopt_jepa_agent.py --resume --quiet
 ## 7. Stan projektu
 
 1. Tuning tour (#40–#48): pin **offense_only**; lokalne nudges odrzucone.  
-2. Hybrid formations (#49–#55): unified pool zaimplementowany; wygrana RR wynika głównie z pomijania residual moves (A/B #53); tuning gate **0/20** cfg z ruchami formacji — ścieżka zamknięta.  
+2. Hybrid formations (#49–#56): unified pool; #54–#55 moves=0 przez bug pin (naprawiony); sweep v2 **8/10 cfg z ruchami** — best **gate_neg05 80 moves**; faza confirm TBD.  
 3. Metryka główna: turniej RR; `formation-jepa-tour` zwykle #1–#2; H2H vs drefsante ≈ remis.  
 4. Dalsze prace: dokumentacja / tekst pracy; ewentualny retrain JEPA jako osobna ścieżka.
 
