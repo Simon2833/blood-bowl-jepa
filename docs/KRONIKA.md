@@ -5,7 +5,7 @@
 
 Po każdym nowym teście dopisz wiersz na końcu tabeli §2 (kolejny numer) oraz ewentualną notatkę w §4.
 
-Ostatnia aktualizacja: 2026-09-08.
+Ostatnia aktualizacja: 2026-09-08 (#57 confirm 50g).
 
 ---
 
@@ -26,7 +26,7 @@ Ostatnia aktualizacja: 2026-09-08.
 | v2 trening | gorszy vs scripted niż v1 (best search ~19 pkt / 12g) | #25–#28 |
 | Hyperopt agenta | **1456 cfg** × 8g + top-15 × 20g — **żaden ≥ 31:22** | #29 `hyperopt_jepa_agent.json` |
 | formation-gen | zamknięty; v4 best **22:31**; B ≈scripted | #31–#39 |
-| **formation-hybrid-jepa** | unified pool; tuning v2 otwarty (#56: **8/10 moves>0**) | #49–#56 |
+| **formation-hybrid-jepa** | gate_neg05; confirm 50g **#2 PktT 298** (602 moves) | #49–#57 |
 | Repo GitHub | https://github.com/Simon2833/blood-bowl-jepa | 2026-07 (kod; bez `data/`/`runs/`) |
 
 ---
@@ -99,6 +99,7 @@ Daty z pola `created_at` w JSON lub `frozen_at` / czas modyfikacji pliku.
 | 54 | 2026-08-25 | hybrid tune grid | GATE×PATH grid **12 cfg**, RR 4g | gate∈{0,0.005,0.01,0.02} path∈{0.33,0.5,0.7} | **0/12 moves>0**; best PktT gate=0.005 path=0.7 (40) — nadal gate_skip 100% | `tune_hybrid_gate.json` |
 | 55 | 2026-08-27 | hybrid tune variants | 8 wariantów: noop_off, gate_neg, tpl_only, … RR 4g | jak #49 + warianty | **0/8 moves>0**; best **noop_off** PktT 31/#1 — bez ruchów formacji; **tuning hybrid zamknięty** | `tune_hybrid_gate_variants.json` |
 | 56 | 2026-09-08 | hybrid sweep v2 | **10 cfg** × RR **8g/parę** (5 botów + drefsante): top_k, pick_mode, exec_path, noop_off, gate_neg | pin + nowe parametry (`EXEC_PATH_PROB`, exec_fails); fix: pin przy `make_bot()` | **8/10 moves>0**; best moves **gate_neg05 80** (PktT 56/#1); pin_baseline **moves=0** gate_skip 100%; tpl_only **54** moves; topk_3 moves=0 exec_fail 100% | `tune_hybrid_sweep_8g.json` |
+| 57 | 2026-09-08 | hybrid confirm | RR **50g/parę** (5 botów + drefsante), cfg **gate_neg05** | screen #56 best (gate_delta=−0.05) | hybrid **#2 PktT 298**, drefsante **#1 313**, tour **#3 295**; **602 ruchów** formacji, exec_fail 47% | `hybrid_confirm_gate_neg05_50g.json` |
 
 ---
 

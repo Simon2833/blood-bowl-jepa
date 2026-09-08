@@ -257,6 +257,31 @@ Skrypt: `scripts/tune_hybrid_sweep.py`. RR **8g/parę**, boty: scripted, baselin
 
 Artefakt: `tune_hybrid_sweep_8g.json`.
 
+### Hybrid confirm gate_neg05 (#57) — RR 50g + drefsante
+
+Skrypt: `scripts/eval_hybrid_confirm.py`. Cfg: gate_delta=**−0.05**, noop_gate=true, path=0.5 (screen #56 best moves).
+
+| # | Bot | PktT | SumTD | W-D-L | TD diff |
+|---|-----|------|-------|-------|---------|
+| 1 | **drefsante** | **313** | 203 | 96-25-79 | +50 |
+| 2 | **formation-hybrid-jepa** | **298** | 170 | 81-55-64 | +25 |
+| 3 | formation-jepa-tour | 295 | 160 | 83-46-71 | +1 |
+| 4 | formation-baseline | 263 | 156 | 71-50-79 | −14 |
+| 5 | scripted | 214 | 137 | 52-58-90 | −62 |
+
+Diagnostyka hybrid: picks=1137, **moves=602**, gate_skip **0%**, exec_fail **47%**, generated **98%**.
+
+H2H (50g): hybrid vs tour **20-15-15**; hybrid vs drefsante **19-26-5**.
+
+**Wnioski #57:**
+- **gate_neg05** utrzymuje realne ruchy formacji na dużej próbie (602 vs 80 @ 8g).
+- Hybrid **#2 w RR**, wyprzedza **tour o 3 pkt** i baseline o 35 pkt — pierwszy sensowny wynik turniejowy hybrid z ruchami.
+- **drefsante #1** — nadal górny limit; hybrid bliżej dref niż tour (298 vs 295).
+- Ujemny gate_delta omija blokadę noop (0% gate_skip); połowa picków nadal pada na exec (path/TZ).
+- Agent turniejowy **bez zmian** (tour) — hybrid wymaga osobnej decyzji po ewent. pin update / retrain JEPA.
+
+Artefakt: `hybrid_confirm_gate_neg05_50g.json`.
+
 **Wnioski (mini-turniej 4 boty):**
 
 - **formation-jepa** zajmuje **2. miejsce** i wyraźnie wyprzedza baseline oraz scripted.

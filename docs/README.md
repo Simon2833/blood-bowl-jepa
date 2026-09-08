@@ -19,6 +19,6 @@ Indeks dokumentów projektu (Blood Bowl, formacje, JEPA).
 - Metryka główna: turniej RR (`scripts/eval_tournament.py`)
 - Agent turniejowy: `formation-jepa-tour` (gate=0.02, path=0.5, offense_only)
 - Wynik #47: jepa 137 PktT (#1), tour 128 PktT (#2)
-- Hybrid (#49–#56): tuning v2 — **8/10 cfg z ruchami formacji** (#56); agent turniejowy bez zmian (tour)
+- Hybrid (#49–#57): gate_neg05 confirm 50g — hybrid **#2 PktT 298**, wyprzedza tour; agent turniejowy bez zmian
 
 Szczegóły: [../PROJEKT.md](../PROJEKT.md)

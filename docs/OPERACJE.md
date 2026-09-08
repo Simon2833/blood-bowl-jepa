@@ -118,6 +118,7 @@ Implementacja: `select_balanced_shards()` w `src/mag_bb/jepa/dataset.py`
 | **`eval_hybrid_ab.py`** | A/B: conservative / hybrid / hybrid-template vs tour, dref, scripted | `hybrid_ab_*.json` |
 | **`tune_hybrid_gate.py`** | Grid + `--variants` gate/path/noop/tpl dla hybrid | `tune_hybrid_gate*.json` |
 | **`tune_hybrid_sweep.py`** | Hybrid v2: top_k, pick_mode, exec_path, 10 cfg × RR 8g + drefsante | `tune_hybrid_sweep_8g.json` |
+| **`eval_hybrid_confirm.py`** | Confirm cfg z sweepu v2 — duży RR (40–50g) + drefsante | `hybrid_confirm_*.json` |
 | `tune_vs_drefsante.py` | Sweep wariantów vs drefsante | `tune_drefsante_*.json` |
 | `compare_jepa_ckpts.py` | Pairwise v1 vs v2 | `ckpt_compare_*.json` |
 | `build_thesis_summary.py` | Manifest JSON + tabele | `thesis_summary.json` |
@@ -160,7 +161,14 @@ Implementacja: `select_balanced_shards()` w `src/mag_bb/jepa/dataset.py`
 | **`tune_hybrid_gate.json`** | #54 grid 12 cfg: **0/12 moves>0** |
 | **`tune_hybrid_gate_variants.json`** | #55 warianty 8 cfg: **0/8 moves>0** (bug pin — naprawiony #56) |
 | **`tune_hybrid_sweep_8g.json`** | #56 sweep v2 10 cfg × 8g: **8/10 moves>0**; best **gate_neg05 80 moves** |
+| **`hybrid_confirm_gate_neg05_50g.json`** | #57 confirm 50g: hybrid **#2 PktT 298**, tour #3 295, dref #1 313; **602 moves** |
 | `thesis_summary.json` | Agregat pod LaTeX |
+
+### Hybrid confirm (#57)
+
+```powershell
+python scripts/eval_hybrid_confirm.py --cfg gate_neg05 --games 50 --quiet --out runs/eval/hybrid_confirm_gate_neg05_50g.json
+```
 
 ### Hybrid sweep v2 (#56)
 
@@ -219,7 +227,7 @@ python scripts/hyperopt_jepa_agent.py --resume --quiet
 ## 7. Stan projektu
 
 1. Tuning tour (#40–#48): pin **offense_only**; lokalne nudges odrzucone.  
-2. Hybrid formations (#49–#56): unified pool; #54–#55 moves=0 przez bug pin (naprawiony); sweep v2 **8/10 cfg z ruchami** — best **gate_neg05 80 moves**; faza confirm TBD.  
+2. Hybrid formations (#49–#57): gate_neg05 confirm **50g** — hybrid **#2 PktT 298**, 602 ruchów; tour #3; drefsante #1.  
 3. Metryka główna: turniej RR; `formation-jepa-tour` zwykle #1–#2; H2H vs drefsante ≈ remis.  
 4. Dalsze prace: dokumentacja / tekst pracy; ewentualny retrain JEPA jako osobna ścieżka.
 

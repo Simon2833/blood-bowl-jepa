@@ -28,7 +28,7 @@ Agent w **botbowl** (Bot Bowl V) oparty na **formacjach drużyny** i **JEPA** ja
 | Ewaluacja | gotowe | turniej RR 20g (#47) = metryka główna |
 | Hyperopt agenta | zakończony — bez poprawy vs 31:22 | `hyperopt_jepa_agent.json` |
 | Tuning tour | zakończony — pin offense_only (#47) | `tour_gate_config.json` |
-| Hybrid formations | tuning v2 otwarty (#56: 8/10 cfg z ruchami; best gate_neg05 80 moves) | `tune_hybrid_sweep_8g.json` |
+| Hybrid formations | confirm 50g (#57): hybrid **#2 PktT 298**, 602 moves (gate_neg05) | `hybrid_confirm_gate_neg05_50g.json` |
 | Dokumentacja | w toku | `docs/*` |
 
 [docs/OPERACJE.md](docs/OPERACJE.md) · [docs/KRONIKA.md](docs/KRONIKA.md) · [docs/PRACA.md](docs/PRACA.md)

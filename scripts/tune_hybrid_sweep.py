@@ -141,6 +141,16 @@ SWEEP_VARIANTS: list[dict] = [
 ]
 
 
+def apply_variant(name: str) -> dict:
+    """Zastosuj wariant sweepu (pin + register_bot)."""
+    cfg = next((v for v in SWEEP_VARIANTS if v["name"] == name), None)
+    if cfg is None:
+        known = ", ".join(v["name"] for v in SWEEP_VARIANTS)
+        raise ValueError(f"Nieznany wariant '{name}'. Dostępne: {known}")
+    _apply_cfg(cfg)
+    return cfg
+
+
 def _write_hybrid_pin(cfg: dict) -> None:
     """make_bot() woła load_formation_hybrid_jepa() — pin musi odzwierciedlać wariant."""
     pin = {
