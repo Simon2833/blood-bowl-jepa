@@ -73,6 +73,7 @@ Kod: `src/mag_bb/jepa/versions.py`, `src/mag_bb/jepa/checkpoint.py` (piny `scrip
 | `freeze_jepa_v1.py` | Kopiuje ckpt do `v1/`, aktualizuje piny | Bezpieczne bez `--force` |
 | `record_jepa_data.py` | Shardy `*_vs_*.pt` w `data/jepa/transitions/` | |
 | `train_jepa.py` | Trening SSL; `--balance-substrs`, `--pin` | |
+| `selfplay_jepa_generations.py` | Pętla pokoleń JEPA: tour record → train → H2H vs prev | **Nie** nadpisuje `CHECKPOINT_SCRIPTED` |
 | `stats_jepa_data.py` | Liczba shardów scripted/drefsante/random | |
 
 ### Pipeline v2 (pełny)
@@ -81,6 +82,16 @@ Kod: `src/mag_bb/jepa/versions.py`, `src/mag_bb/jepa/checkpoint.py` (piny `scrip
 .\.venv\Scripts\Activate.ps1
 python scripts/pipeline_jepav2.py
 ```
+
+### Self-play pokoleń JEPA (#74)
+
+```powershell
+python scripts/selfplay_jepa_generations.py --generations 2 --games 20 --epochs 100
+# kontynuacja (np. g03–g12):
+python scripts/selfplay_jepa_generations.py --generations 10 --games 20 --epochs 100 --first-generation-index 3 --init-ckpt runs/jepa/selfplay/g01/train/20261029_214326/best.pt --prev-ckpt runs/jepa/v1/baseline_jepa/best.pt
+```
+
+Tour vs prev (albo vs siebie w g01). Promocja tylko gdy nowy ma więcej PktT na H2H. Pin `runs/jepa/selfplay/CHAMPION` — **nie** rusza `CHECKPOINT_SCRIPTED`. Shard ~1.2GB; bufor = hardlink. Po nagraniu `gXX/shards` są kasowane (zostają w buforze); `--keep-gen-shards` jeśli chcesz je trzymać.
 
 Tylko trening na istniejących danych:
 

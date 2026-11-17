@@ -1,9 +1,13 @@
 # Mapa pracy magisterskiej (repo → rozdziały)
 
-Spis treści i odnośniki do szkiców gotowych do przeniesienia do Word/LaTeX.
+Spis treści i odnośniki do szkiców gotowych do przeniesienia do LaTeX.
+
+**LaTeX (PW EE):** szablon [SP5LMA/EE-dyplom](https://github.com/SP5LMA/EE-dyplom) w `dyplom/` · instrukcja `dyplom/README-magisterka.md` · PDF: `dyplom/magisterka_przegląd_stanu_wiedzy.pdf` (po `.\scripts\build_dyplom_template.ps1 -Magisterka`).
 
 **Kronika eksperymentów (kolejność testów):** [KRONIKA.md](KRONIKA.md)  
-**Operacje (wersje, pipeline, raporty):** [OPERACJE.md](OPERACJE.md)
+**Operacje (wersje, pipeline, raporty):** [OPERACJE.md](OPERACJE.md)  
+**Plan tematu vs propozycja promotora:** [PLAN_TEMAT_PROMOTOR.md](PLAN_TEMAT_PROMOTOR.md)  
+**Stan pisania / najbliższy plan LaTeX (pauza 2026-10-29):** [PISANIE.md](PISANIE.md)
 
 ---
 
@@ -13,7 +17,7 @@ Spis treści i odnośniki do szkiców gotowych do przeniesienia do Word/LaTeX.
 |----------|------|--------|
 | Streszczenie PL/EN | [STRESZCZENIE.md](STRESZCZENIE.md) | szkic |
 | 1. Wstęp | [WSTEP.md](WSTEP.md) | szkic |
-| 2. Przegląd literatury | [LITERATURA.md](LITERATURA.md) | szkic |
+| 2. Przegląd literatury | [LITERATURA.md](LITERATURA.md) · `dyplom/tekst/literatura.tex` | tekst w LaTeX |
 | 3. Metodologia | [METODOLOGIA.md](METODOLOGIA.md) | szkic |
 | 4. Implementacja | [IMPLEMENTACJA.md](IMPLEMENTACJA.md) · [JEPA.md](JEPA.md) | szkic |
 | 5. Wyniki | [WYNIKI.md](WYNIKI.md) | szkic |

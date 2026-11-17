@@ -49,6 +49,23 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument(
+        "--weight-decay",
+        type=float,
+        default=0.01,
+        help="AdamW weight decay (0 przy resume, żeby nie ściągać wag v1)",
+    )
+    p.add_argument(
+        "--grad-clip",
+        type=float,
+        default=0.0,
+        help="Max norma gradientu (0 = wyłączone). Przy resume: 1.0",
+    )
+    p.add_argument(
+        "--cosine",
+        action="store_true",
+        help="Cosine decay LR do 0.1× startu przez --epochs",
+    )
     p.add_argument("--latent-dim", type=int, default=256)
     p.add_argument("--ema-momentum", type=float, default=0.996)
     p.add_argument("--val-fraction", type=float, default=0.1)
@@ -165,6 +182,7 @@ def run_epoch(
     device: torch.device,
     *,
     ema_momentum: float,
+    grad_clip: float,
     train: bool,
     epoch: int,
     total_epochs: int,
@@ -200,6 +218,12 @@ def run_epoch(
 
             if train:
                 loss.backward()
+                if grad_clip > 0:
+                    torch.nn.utils.clip_grad_norm_(
+                        list(model.context_encoder.parameters())
+                        + list(model.predictor.parameters()),
+                        grad_clip,
+                    )
                 optimizer.step()
                 model.update_target_encoder(ema_momentum)
 
@@ -302,6 +326,11 @@ def main() -> int:
         resume_ckpt = torch.load(args.resume, map_location=device, weights_only=False)
         model.load_state_dict(resume_ckpt["model"])
         log(f"Wznowiono wagi z {args.resume}")
+        if args.lr >= 1e-4:
+            log(
+                f"Uwaga: resume przy lr={args.lr:g}. "
+                "Run 3e-4 (#83) podniósł train i val po ep. 1. Do finetune: --lr 1e-5."
+            )
 
     train_loader = DataLoader(
         train_ds,
@@ -321,7 +350,14 @@ def main() -> int:
     optimizer = torch.optim.AdamW(
         list(model.context_encoder.parameters()) + list(model.predictor.parameters()),
         lr=args.lr,
+        weight_decay=args.weight_decay,
     )
+    scheduler = None
+    if args.cosine:
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=max(args.epochs, 1), eta_min=args.lr * 0.1,
+        )
+        log(f"LR cosine: {args.lr:g} → {args.lr * 0.1:g} w {args.epochs} epokach")
 
     run_dir = args.out / datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -334,7 +370,7 @@ def main() -> int:
     log(
         f"Trening: train={len(train_ds)}, val={len(val_ds)}, "
         f"batch={args.batch_size}, epoki={args.epochs}, "
-        f"max_batchy/ep={train_cap or '∞'}+{val_cap or '∞'}, "
+        f"max_batchy/ep={train_cap or 'all'}+{val_cap or 'all'}, "
         f"params={n_params:,}, out={run_dir}"
     )
     log(
@@ -354,6 +390,7 @@ def main() -> int:
             optimizer,
             device,
             ema_momentum=args.ema_momentum,
+            grad_clip=args.grad_clip,
             train=True,
             epoch=epoch,
             total_epochs=args.epochs,
@@ -368,6 +405,7 @@ def main() -> int:
             optimizer,
             device,
             ema_momentum=args.ema_momentum,
+            grad_clip=0.0,
             train=False,
             epoch=epoch,
             total_epochs=args.epochs,
@@ -405,6 +443,9 @@ def main() -> int:
         torch.save(ckpt, run_dir / "last.pt")
         if improved:
             torch.save(ckpt, best_path)
+
+        if scheduler is not None:
+            scheduler.step()
 
         if args.patience > 0 and epochs_without_improvement >= args.patience:
             log(

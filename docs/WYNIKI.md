@@ -282,6 +282,65 @@ H2H (50g): hybrid vs tour **20-15-15**; hybrid vs drefsante **19-26-5**.
 
 Artefakt: `hybrid_confirm_gate_neg05_50g.json`.
 
+### Hybrid gate_neg screen (#58) — RR 8g, sort PktT
+
+| cfg | PktT | #RR | moves |
+|-----|------|-----|-------|
+| **gate_neg05** | **50** | 1 | 112 |
+| gate_neg02 | 47 | 2 | 72 |
+| gate_neg08 | 45 | 3 | 91 |
+| gate_neg10 | 45 | 3 | 79 |
+
+gate_neg05 nadal najlepszy @ 8g. Artefakt: `tune_hybrid_gate_neg_8g.json`.
+
+### Hybrid confirm exec_split_33 (#59) — RR 50g
+
+Cfg: gate_delta=−0.05, filter path=**0.5**, exec path=**0.33** (osobny próg egzekucji).
+
+| # | Bot | PktT | SumTD |
+|---|-----|------|-------|
+| 1 | **formation-hybrid-jepa** | **341** | 200 |
+| 2 | drefsante | 314 | 201 |
+| 3 | formation-jepa-tour | 270 | 144 |
+| 4 | scripted | 231 | 135 |
+| 5 | formation-baseline | 230 | 140 |
+
+vs #57 (gate_neg05 @ 50g): hybrid **298→341** (+43), **#2→#1**, wyprzedza drefsante o **27 pkt**. moves=516, exec_fail 53%.
+
+**Wniosek:** exec_path=0.33 przy filter=0.5 — **najlepszy pojedynczy run** (#59), ale **niepotwierdzony** w powtórce (#60). Decyzja o pinie / agencie turniejowym — wstrzymana do większej próby lub średniej z wielu runów.
+
+Artefakt: `hybrid_confirm_exec_split_33_50g.json`. tpl_only @ 8g (#58): PktT 50, moves 85 — gorszy od exec_split.
+
+### Hybrid proof exec_split_33 (#60) — powtórka RR + H2H
+
+Skrypt: `scripts/eval_hybrid_proof.py`. Cel: udowodnić przewagę hybrid (powtórka RR 50g + H2H 100g vs tour i dref).
+
+**RR 50g (run #2):**
+
+| # | Bot | PktT |
+|---|-----|------|
+| 1 | drefsante | 323 |
+| 2 | formation-jepa-tour | 309 |
+| 3 | **formation-hybrid-jepa** | **284** |
+
+**H2H 100 meczy (50×2 orientacje):**
+
+| Para | Hybrid Pkt | Przeciwnik Pkt |
+|------|------------|----------------|
+| vs tour | 112 | **157** |
+| vs drefsante | 129 | **153** |
+
+**Porównanie dwa runy RR 50g (exec_split_33):**
+
+| Run | Hybrid #RR | PktT |
+|-----|------------|------|
+| #59 confirm | **1** | **341** |
+| #60 proof | **3** | **284** |
+
+**Wniosek #60:** hybrid **nie jest stabilnie najlepszy** — duża wariancja stochastic gry. Run #59 mógł być outlierem optymistycznym. H2H vs tour i dref w izolacji: hybrid **przegrywa obu**. Do pracy: raportować oba runy + H2H; agent turniejowy bez zmian (**formation-jepa-tour**).
+
+Artefakt: `hybrid_proof_exec_split_33.json`.
+
 **Wnioski (mini-turniej 4 boty):**
 
 - **formation-jepa** zajmuje **2. miejsce** i wyraźnie wyprzedza baseline oraz scripted.
@@ -396,6 +455,38 @@ Artefakt: `runs/eval/hyperopt_jepa_agent.json`. Kronika: #29.
 ```
 
 *(Ścieżki dostosuj względem katalogu głównego pracy.)*
+
+---
+
+## 5.11. H2H tour vs drefsante po naprawie instancji Javy (#79)
+
+Październikowe serie (~13:127 PktT, TD tour ~0.1) powstały przy **wielokrotnym użyciu tej samej instancji** `drefsante` w jednym procesie JVM. W tym stanie nawet `scripted` schodził do ~0 TD. Osobno stary `run_matchup` zamieniał W/L (i sumy TD) na nieparzystych meczach, więc z porażki 0–8 wychodził sztuczny remis punktowy (~12:12).
+
+Po `fresh_drefsante_every=1` w `run_games` (nowy obiekt bota co mecz, liczenie W/L z perspektywy pierwszego argumentu):
+
+| Seria | Gry | PktT tour : dref | TD |
+|-------|-----|------------------|-----|
+| Pairwise (obie strony) | 100 | **140 : 131** | home 0.86:0.86; tour jako gość 1.0:0.8 |
+| Jedna orientacja (tour = agent A) | 50 | **68 : 71** | **0.90 : 0.92** |
+| Kontrola tour vs scripted | 20 | 27 : 27 | 0.65 : 0.70 |
+
+Artefakt: `runs/eval/tour_drefsante_protocol_50g.json`.
+
+## 5.12. Confirm self-play g30 (#80–#81)
+
+RR 50 gier na parę, sześć botów. g30 jest drugie: 361 punktów turniejowych i 245 przyłożeń, tour 345 i 226, `formation-jepa` pierwsze (378 i 253).
+
+H2H 100 gier ze świeżym drefsante co mecz, obie strony boiska:
+
+| Agent | PktT : dref | TD |
+|-------|-------------|-----|
+| v1 (pin) | **115 : 160** | 0.91 : 1.08 |
+| g30 | **145 : 139** | 0.95 : 0.94 |
+| v1 z #79, inna seria | 140 : 131 | ~0.86–1.0 |
+
+g30 wygrywa z drefsante cienko. v1 w tej samej nocy przegrywa, więc 140:131 nie jest stałym poziomem na 100 grach. g30 nie zastępuje pinu. Pętla samo-grania stoi.
+
+Artefakty: `runs/eval/selfplay_confirm_rr_50g_g30.json`, `runs/eval/selfplay_confirm_h2h_dref_v1_g30.json`.
 
 ---
 

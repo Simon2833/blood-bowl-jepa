@@ -23,7 +23,7 @@ from mag_bb.jepa.progress import log  # noqa: E402
 from tune_hybrid_sweep import PIN_PATH, SCREEN_BOTS, apply_variant  # noqa: E402
 
 HYBRID_BOT = "formation-hybrid-jepa"
-DEFAULT_CFG = "gate_neg05"
+DEFAULT_CFG = "exec_split_33"
 
 
 def main() -> int:

@@ -161,6 +161,10 @@ Wariant eksperymentalny vs `drefsante`:
 
 Plik: `agents/formation_jepa_dref.py`.
 
+### 5.4.5. Wizualizacja formacji hybrid (generated vs MimicBot)
+
+Skrypt `scripts/export_hybrid_formation_examples.py` (cfg `exec_split_pick_jepa_max`) nagrywa snapy ofensywne, w których JEPA wybrało źródło `generated`, i zapisuje PNG z dwoma panelami: wybrany assignment oraz najlepszy szablon MimicBot oceniony tym samym scorerem JEPA. Katalog wszystkich serii: `runs/viz/README.md` (`scripts/aggregate_viz_indexes.py`). Foldery: `hybrid_generated_examples/`, `hybrid_dref_good/`, `hybrid_dref_questionable/` (`index.json`, `index.md`). Moduł rysunku: `mag_bb/viz/formation_plot.py`. Demo web (Bot Bowl UI): `scripts/serve_hybrid_demo.py`.
+
 ---
 
 ## 5.5. Scorer JEPA (`agents/jepa_scorer.py`)

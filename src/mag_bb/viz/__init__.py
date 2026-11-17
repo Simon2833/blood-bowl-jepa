@@ -1,0 +1,1 @@
+"""Wizualizacje pomocnicze (formacje hybrid)."""

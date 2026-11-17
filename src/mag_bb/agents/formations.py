@@ -317,6 +317,68 @@ def pick_best_formation_jepa(
     return formation, assignment, h
 
 
+def preview_formation_moves(
+    game: Game,
+    team: Team,
+    assignment: dict[Player, Square],
+    *,
+    max_moves: int = 1,
+    min_path_prob: float = 0.33,
+) -> list[dict]:
+    """Które ruchy faktycznie trafią do kolejki (jak queue_formation_moves, bez mutacji)."""
+    import botbowl.core.pathfinding as pf
+
+    out: list[dict] = []
+    used_players: set = set()
+    moved = 0
+
+    while moved < max_moves:
+        candidates: list[tuple[float, Player, object]] = []
+        for player, target in assignment.items():
+            if player in used_players:
+                continue
+            if player.state.used or not player.state.up or player.position is None:
+                continue
+            if game.num_tackle_zones_in(player) > 0:
+                continue
+            if player.position == target:
+                continue
+            path = pf.get_safest_path(game, player, target)
+            if path is None or path.prob < min_path_prob:
+                continue
+            gain = player.position.distance(target, manhattan=True) - path.get_last_step().distance(
+                target, manhattan=True
+            )
+            candidates.append((gain * path.prob, player, path))
+
+        if not candidates:
+            break
+
+        candidates.sort(key=lambda x: x[0], reverse=True)
+        score, player, path = candidates[0]
+        role = getattr(player, "position_type", None) or getattr(player, "role", None)
+        if role is not None and hasattr(role, "name"):
+            role_s = str(role.name)
+        else:
+            role_s = str(role) if role is not None else "?"
+        out.append(
+            {
+                "player_id": id(player),
+                "role": role_s,
+                "from_x": player.position.x,
+                "from_y": player.position.y,
+                "to_x": assignment[player].x,
+                "to_y": assignment[player].y,
+                "path_prob": float(path.prob),
+                "pick_score": float(score),
+            }
+        )
+        used_players.add(player)
+        moved += 1
+
+    return out
+
+
 def queue_formation_moves(
     game: Game,
     team: Team,
@@ -328,8 +390,8 @@ def queue_formation_moves(
     min_path_prob: float = 0.33,
 ) -> bool:
     """Dodaje do `actions` ruch(y) pionków w stronę formacji."""
-    import botbowl.core.pathfinding as pf
     from botbowl import Action, ActionType
+    import botbowl.core.pathfinding as pf
 
     moved = 0
     used_players: set = set()

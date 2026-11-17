@@ -72,6 +72,17 @@ SWEEP_VARIANTS: list[dict] = [
         "templates_only": False,
     },
     {
+        "name": "gate_neg02",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.02,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.5,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
         "name": "gate_neg05",
         "top_k": 8,
         "pick_mode": "tie_break",
@@ -79,6 +90,50 @@ SWEEP_VARIANTS: list[dict] = [
         "gate_delta": -0.05,
         "min_path_prob": 0.5,
         "exec_path_prob": 0.5,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "gate_neg08",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.08,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.5,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "gate_neg10",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.10,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.5,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "exec_split_33",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "exec_split_33_lo",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.33,
+        "exec_path_prob": 0.33,
         "max_formation_moves": 1,
         "templates_only": False,
     },
@@ -138,6 +193,201 @@ SWEEP_VARIANTS: list[dict] = [
         "max_formation_moves": 1,
         "templates_only": True,
     },
+    {
+        "name": "gen_only_force",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "generated_only": True,
+    },
+    {
+        "name": "tpl_bias_02",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "template_bias": 0.02,
+    },
+    {
+        "name": "tpl_bias_05",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "template_bias": 0.05,
+    },
+    {
+        "name": "tpl_bias_10",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "template_bias": 0.10,
+    },
+    {
+        "name": "gate_tpl_neg10_gen_neg05",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "gate_delta_template": -0.10,
+        "gate_delta_generated": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "gate_tpl_neg05_gen_neg10",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "gate_delta_template": -0.05,
+        "gate_delta_generated": -0.10,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "tpl_nudges",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "with_template_nudges": True,
+        "nudge_step": 1,
+        "nudge_max_movers": 2,
+    },
+    {
+        "name": "exec_split_pick_jepa_max",
+        "top_k": 8,
+        "pick_mode": "jepa_max",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "jepa_max_tpl_bias_02",
+        "top_k": 8,
+        "pick_mode": "jepa_max",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "template_bias": 0.02,
+    },
+    {
+        "name": "jepa_max_tpl_bias_05",
+        "top_k": 8,
+        "pick_mode": "jepa_max",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "template_bias": 0.05,
+    },
+    {
+        "name": "jepa_max_tplquota2_guard",
+        "top_k": 8,
+        "pick_mode": "jepa_max",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "min_templates_in_top_k": 2,
+        "min_path_prob_template": 0.33,
+        "guard_weak_generated": True,
+    },
+    {
+        "name": "exec_split_pick_blend",
+        "top_k": 8,
+        "pick_mode": "blend",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "blend_weight": 0.75,
+    },
+    {
+        "name": "exec_path_25",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.25,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "exec_path_50",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.50,
+        "max_formation_moves": 1,
+        "templates_only": False,
+    },
+    {
+        "name": "exec_fallback",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 1,
+        "templates_only": False,
+        "exec_fallback": True,
+    },
+    {
+        "name": "exec_fallback_moves2",
+        "top_k": 8,
+        "pick_mode": "tie_break",
+        "noop_gate": True,
+        "gate_delta": -0.05,
+        "min_path_prob": 0.5,
+        "exec_path_prob": 0.33,
+        "max_formation_moves": 2,
+        "templates_only": False,
+        "exec_fallback": True,
+    },
 ]
 
 
@@ -158,7 +408,8 @@ def _write_hybrid_pin(cfg: dict) -> None:
         "min_path_prob": float(cfg["min_path_prob"]),
         "exec_path_prob": float(cfg["exec_path_prob"]),
         "noop_gate": bool(cfg["noop_gate"]),
-        "templates_only": bool(cfg["templates_only"]),
+        "templates_only": bool(cfg.get("templates_only", False)),
+        "generated_only": bool(cfg.get("generated_only", False)),
         "offense_only": True,
         "top_k": int(cfg["top_k"]),
         "pick_mode": str(cfg["pick_mode"]),
@@ -172,6 +423,18 @@ def _write_hybrid_pin(cfg: dict) -> None:
         pin["gate_delta_generated"] = float(cfg["gate_delta_generated"])
     if cfg.get("template_bias") is not None:
         pin["template_bias"] = float(cfg["template_bias"])
+    if cfg.get("min_templates_in_top_k") is not None:
+        pin["min_templates_in_top_k"] = int(cfg["min_templates_in_top_k"])
+    if cfg.get("min_path_prob_template") is not None:
+        pin["min_path_prob_template"] = float(cfg["min_path_prob_template"])
+    if cfg.get("guard_weak_generated"):
+        pin["guard_weak_generated"] = True
+    if cfg.get("with_template_nudges"):
+        pin["with_template_nudges"] = True
+        pin["nudge_step"] = int(cfg.get("nudge_step", 1))
+        pin["nudge_max_movers"] = int(cfg.get("nudge_max_movers", 2))
+    if cfg.get("exec_fallback"):
+        pin["exec_fallback"] = True
     PIN_PATH.parent.mkdir(parents=True, exist_ok=True)
     PIN_PATH.write_text(json.dumps(pin, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -190,10 +453,18 @@ def _apply_cfg(cfg: dict) -> None:
         exec_path_prob=float(cfg["exec_path_prob"]),
         noop_gate=bool(cfg["noop_gate"]),
         offense_only=True,
-        templates_only=bool(cfg["templates_only"]),
+        templates_only=bool(cfg.get("templates_only", False)),
+        generated_only=bool(cfg.get("generated_only", False)),
+        with_template_nudges=bool(cfg.get("with_template_nudges", False)),
+        nudge_step=int(cfg.get("nudge_step", 1)),
+        nudge_max_movers=int(cfg.get("nudge_max_movers", 2)),
+        exec_fallback=bool(cfg.get("exec_fallback", False)),
         gate_delta_template=cfg.get("gate_delta_template"),
         gate_delta_generated=cfg.get("gate_delta_generated"),
         template_bias=float(cfg.get("template_bias", 0.0)),
+        min_templates_in_top_k=int(cfg.get("min_templates_in_top_k", 0)),
+        min_path_prob_template=cfg.get("min_path_prob_template"),
+        guard_weak_generated=bool(cfg.get("guard_weak_generated", False)),
     )
     FormationHybridJepaBot.reset_source_stats()
 
@@ -205,7 +476,7 @@ def _hybrid_row(ranking: list[dict]) -> dict | None:
     return None
 
 
-def _sort_key(row: dict) -> tuple:
+def _sort_key_moves(row: dict) -> tuple:
     return (
         -(row.get("moves_executed") or 0),
         row.get("place") if row.get("place") is not None else 99,
@@ -213,15 +484,36 @@ def _sort_key(row: dict) -> tuple:
     )
 
 
+def _sort_key_pkt(row: dict) -> tuple:
+    place = row.get("place") if row.get("place") is not None else 99
+    return (
+        place,
+        -(row.get("hybrid_points") or -1),
+        -(row.get("moves_executed") or 0),
+    )
+
+
+def _sort_key(row: dict, metric: str) -> tuple:
+    if metric == "pkt":
+        return _sort_key_pkt(row)
+    return _sort_key_moves(row)
+
+
+def _metric_label(metric: str) -> str:
+    if metric == "pkt":
+        return "place asc, PktT desc, moves_executed"
+    return "moves_executed desc, place, PktT"
+
+
 def _save_partial(args: argparse.Namespace, results: list[dict], *, partial: bool = True) -> None:
     with_moves = [r for r in results if (r.get("moves_executed") or 0) > 0]
-    ordered = sorted(results, key=_sort_key)
+    ordered = sorted(results, key=lambda r: _sort_key(r, args.metric))
     best = ordered[0] if ordered else {}
     out: dict = {
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "games_per_pair": args.games,
         "bots": list(SCREEN_BOTS),
-        "metric": "moves_executed desc, place, PktT",
+        "metric": _metric_label(args.metric),
         "configs_with_moves": len(with_moves),
         "best": {k: best[k] for k in best if k != "ranking"} if best else {},
         "results": ordered,
@@ -258,6 +550,12 @@ def main() -> int:
         default=None,
         help="Podzbiór nazw wariantów (domyślnie wszystkie)",
     )
+    p.add_argument(
+        "--metric",
+        choices=("moves", "pkt"),
+        default="moves",
+        help="Sortowanie wyników: moves (#56) lub pkt (#58 RR)",
+    )
     args = p.parse_args()
     if args.games % 2 != 0:
         log("Błąd: --games musi być parzyste")
@@ -269,8 +567,12 @@ def main() -> int:
 
     variants = SWEEP_VARIANTS
     if args.variants:
-        names = set(args.variants)
-        variants = [v for v in SWEEP_VARIANTS if v["name"] in names]
+        names = args.variants
+        by_name = {v["name"]: v for v in SWEEP_VARIANTS}
+        variants = [by_name[n] for n in names if n in by_name]
+        missing = [n for n in names if n not in by_name]
+        if missing:
+            log(f"Brak wariantów dla: {missing}")
         if not variants:
             log(f"Brak wariantów dla: {args.variants}")
             return 1
@@ -335,15 +637,15 @@ def main() -> int:
             )
             _save_partial(args, results)
 
-        results.sort(key=_sort_key)
+        results.sort(key=lambda r: _sort_key(r, args.metric))
         best = results[0]
         with_moves = [r for r in results if (r.get("moves_executed") or 0) > 0]
 
         _save_partial(args, results, partial=False)
 
         log(
-            f"BEST {best['name']}: moves={best['moves_executed']} "
-            f"PktT={best['hybrid_points']} place={best['place']} "
+            f"BEST {best['name']}: place={best['place']} PktT={best['hybrid_points']} "
+            f"moves={best['moves_executed']} "
             f"({len(with_moves)}/{len(results)} cfg z moves>0)"
         )
         log(f"Zapisano -> {args.out}")

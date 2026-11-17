@@ -21,6 +21,9 @@ from mag_bb.bots.loaders import (
     load_formation_jepa_dref,
     load_formation_jepa_tour,
     load_mimicbot,
+    load_jepa_decide,
+    load_prob_ev,
+    load_two_ply,
     load_scripted,
 )
 
@@ -51,6 +54,12 @@ BOT_ALIASES = {
     "formationhybridtemplatejepa": "formation-hybrid-template-jepa",
     "formation-conservative": "formation-conservative",
     "formationconservative": "formation-conservative",
+    "prob-ev": "prob-ev",
+    "probev": "prob-ev",
+    "jepa-decide": "jepa-decide",
+    "jepadecide": "jepa-decide",
+    "two-ply": "two-ply",
+    "twoply": "two-ply",
 }
 
 
@@ -165,6 +174,17 @@ def bot_status(bot_id: str) -> str:
             return str(e)
     if bot_id in ("formation-conservative", "formationconservative"):
         return "gotowy (skip residual, offense_only, bez JEPA)"
+    if bot_id in ("prob-ev", "probev"):
+        return "gotowy (polityka prawdopodobieństw, bez JEPA)"
+    if bot_id in ("jepa-decide", "jepadecide"):
+        return "gotowy (JEPA wartości tury wybiera akcję, margin.pt)"
+    if bot_id in ("two-ply", "twoply"):
+        return "gotowy (dwa kroki: sukces minus punkt za oddanie piłki)"
+    register_all()
+    resolved = _resolve_id(bot_id)
+    for name in botbowl.list_bots():
+        if name.lower() == resolved.lower():
+            return f"gotowy (zarejestrowany wariant, {name})"
     return "nieznany bot"
 
 
@@ -209,6 +229,18 @@ def register_all() -> None:
         pass
     try:
         load_scripted()
+    except Exception:
+        pass
+    try:
+        load_prob_ev()
+    except Exception:
+        pass
+    try:
+        load_jepa_decide()
+    except Exception:
+        pass
+    try:
+        load_two_ply()
     except Exception:
         pass
     weights = MIMICBOT_DIR / "models" / "mimicbot.pt"
@@ -275,6 +307,15 @@ def make_bot(bot_id: str) -> Agent:
     if bot_id == "formation-conservative":
         load_formation_conservative()
         return botbowl.make_bot("formation-conservative")
+    if bot_id == "prob-ev":
+        load_prob_ev()
+        return botbowl.make_bot("prob-ev")
+    if bot_id == "jepa-decide":
+        load_jepa_decide()
+        return botbowl.make_bot("jepa-decide")
+    if bot_id == "two-ply":
+        load_two_ply()
+        return botbowl.make_bot("two-ply")
 
     register_all()
     if bot_id not in botbowl.list_bots():

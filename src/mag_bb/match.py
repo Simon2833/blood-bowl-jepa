@@ -84,6 +84,25 @@ def _load_teams(config: Configuration):
     return ruleset, home, away
 
 
+def _agent_is_drefsante(agent: Agent) -> bool:
+    return "drefsante" in getattr(agent, "name", "").lower()
+
+
+def _is_java_exception(exc: BaseException) -> bool:
+    name = type(exc).__name__
+    module = type(exc).__module__ or ""
+    return "Java" in name or "jnius" in module or "jnius" in name
+
+
+def _fresh_drefsante(agent: Agent) -> Agent:
+    """Nowa instancja bota Java (ten sam JVM). Inne boty bez zmian."""
+    if not _agent_is_drefsante(agent):
+        return agent
+    from mag_bb.bots.registry import make_bot
+
+    return make_bot("drefsante")
+
+
 @contextlib.contextmanager
 def _suppress_stdio():
     """Wycisz spam Javy (drefsante) — JNI omija sys.stdout."""
@@ -115,7 +134,11 @@ def _play_one_game(
     record: bool,
     quiet: bool = False,
 ) -> tuple[int, int, int, int, int, int]:
-    ctx = _suppress_stdio() if quiet else contextlib.nullcontext()
+    # Przy drefsante nie wyciszamy FD 1/2 — JNI gorzej znosi dup2 na stdout/err.
+    use_quiet = quiet and not (
+        _agent_is_drefsante(home_agent) or _agent_is_drefsante(away_agent)
+    )
+    ctx = _suppress_stdio() if use_quiet else contextlib.nullcontext()
     with ctx:
         game = botbowl.Game(
             str(game_index),
@@ -154,8 +177,15 @@ def run_games(
     verbose: bool = True,
     quiet: bool = False,
     progress_prefix: str = "",
+    fresh_drefsante_every: int = 0,
 ) -> list[GameOutcome]:
-    """Seria meczy; wynik każdego meczu z perspektywy `agent_a` (bot A w meczu 0)."""
+    """Seria meczy; wynik każdego meczu z perspektywy `agent_a` (bot A w meczu 0).
+
+    `fresh_drefsante_every`: co tyle meczy nowa instancja drefsante.
+    0 = ta sama instancja przez całą serię.
+    Remis #61 nie wynikał z tej flagi. To był błąd tożsamości, kronika #85.
+    Nowa instancja i tak powstaje po JavaException / AssertionError.
+    """
     env_conf = competition_conf()
     config = env_conf.config
     config.competition_mode = True
@@ -164,20 +194,37 @@ def run_games(
 
     outcomes: list[GameOutcome] = []
     for i in range(games):
-        home_agent = agent_a if i % 2 == 0 else agent_b
-        away_agent = agent_b if i % 2 == 0 else agent_a
-        hs, aws, hc_suf, ac_suf, hc_inf, ac_inf = _play_one_game(
-            game_index=i,
-            home_agent=home_agent,
-            away_agent=away_agent,
-            team_home=team_home,
-            team_away=team_away,
-            config=config,
-            arena=arena,
-            ruleset=ruleset,
-            record=record,
-            quiet=quiet,
-        )
+        if fresh_drefsante_every > 0 and i % fresh_drefsante_every == 0:
+            agent_a = _fresh_drefsante(agent_a)
+            agent_b = _fresh_drefsante(agent_b)
+        last_err: BaseException | None = None
+        for attempt in range(3):
+            home_agent = agent_a if i % 2 == 0 else agent_b
+            away_agent = agent_b if i % 2 == 0 else agent_a
+            try:
+                hs, aws, hc_suf, ac_suf, hc_inf, ac_inf = _play_one_game(
+                    game_index=i,
+                    home_agent=home_agent,
+                    away_agent=away_agent,
+                    team_home=team_home,
+                    team_away=team_away,
+                    config=config,
+                    arena=arena,
+                    ruleset=ruleset,
+                    record=record,
+                    quiet=quiet,
+                )
+                break
+            except Exception as exc:
+                last_err = exc
+                retryable = _is_java_exception(exc) or isinstance(exc, AssertionError)
+                if not retryable or attempt == 2:
+                    raise
+                agent_a = _fresh_drefsante(agent_a)
+                agent_b = _fresh_drefsante(agent_b)
+        else:
+            assert last_err is not None
+            raise last_err
         if i % 2 == 0:
             score_a, score_b = hs, aws
             cas_a_inf, cas_b_inf = hc_inf, ac_inf
@@ -231,44 +278,40 @@ def run_matchup(
     games: int = 2,
     record: bool = False,
     quiet: bool = False,
+    fresh_drefsante_every: int = 0,
 ) -> MatchSummary:
     if games % 2 != 0:
         raise ValueError("Liczba meczów musi być parzysta (alternacja home/away).")
 
-    outcomes = run_games(home, away, games=games, record=record, verbose=not quiet, quiet=quiet)
+    outcomes = run_games(
+        home,
+        away,
+        games=games,
+        record=record,
+        verbose=not quiet,
+        quiet=quiet,
+        fresh_drefsante_every=fresh_drefsante_every,
+    )
 
     home_wins = away_wins = draws = 0
     home_tds = away_tds = 0.0
     home_cas = away_cas = 0.0
     home_cas_inflicted = away_cas_inflicted = 0.0
 
-    for i, o in enumerate(outcomes):
-        if i % 2 == 0:
-            home_tds += o.score_a
-            away_tds += o.score_b
-            home_cas += o.cas_a_suffered
-            away_cas += o.cas_b_suffered
-            home_cas_inflicted += o.cas_a_inflicted
-            away_cas_inflicted += o.cas_b_inflicted
-            if o.result == "W":
-                home_wins += 1
-            elif o.result == "L":
-                away_wins += 1
-            else:
-                draws += 1
+    # run_games: wynik zawsze z perspektywy agent_a (= home w run_matchup)
+    for o in outcomes:
+        home_tds += o.score_a
+        away_tds += o.score_b
+        home_cas += o.cas_a_suffered
+        away_cas += o.cas_b_suffered
+        home_cas_inflicted += o.cas_a_inflicted
+        away_cas_inflicted += o.cas_b_inflicted
+        if o.result == "W":
+            home_wins += 1
+        elif o.result == "L":
+            away_wins += 1
         else:
-            home_tds += o.score_b
-            away_tds += o.score_a
-            home_cas += o.cas_b_suffered
-            away_cas += o.cas_a_suffered
-            home_cas_inflicted += o.cas_b_inflicted
-            away_cas_inflicted += o.cas_a_inflicted
-            if o.result == "L":
-                home_wins += 1
-            elif o.result == "W":
-                away_wins += 1
-            else:
-                draws += 1
+            draws += 1
 
     n = len(outcomes)
     return MatchSummary(

@@ -17,6 +17,10 @@ data/
 # Locki lokalne
 runs/eval/.hyperopt_jepa_agent.lock
 
+# Praca i podglądy — zostają lokalnie
+dyplom/
+export/
+
 # Zewnętrzne — duże binaria / duplikaty
 external/botbowl-ref/
 external/**/tmp/
