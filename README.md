@@ -6,26 +6,29 @@ Agent do [botbowl](https://njustesen.github.io/botbowl/) (Bot Bowl V): wybór fo
 
 ### Wyniki
 
-Metryka główna: turniej RR (`tournament_v1`, 5 botów, 20 gier/parę, #47). PktT = 3W+D, tie-break SumTD. Plik: `runs/eval/tournament_v1_20g_situational.json`.
+Metryka: turniej RR, PktT = 3W+D, tie-break SumTD. Pin zostaje `formation-jepa-tour` (gate 0.02, path 0.5, offense_only). Rankingi sprzed #76 są nieważne: `run_matchup` odwracał wygrane na nieparzystych meczach, a #79–#84 to drefsante grający sam ze sobą (#85).
 
-Pin: `formation-jepa-tour`, gate 0.02, path 0.5, offense_only.
+Ostatni czysty ranking, #279, 6 botów, 20 gier na parę (`runs/eval/standings_20g.json`):
 
 | # | Bot | PktT | SumTD | W-D-L |
 |---|-----|------|-------|-------|
-| 1 | **formation-jepa** | **137** | 82 | 39-20-21 |
-| 2 | **formation-jepa-tour** | **128** | 72 | 35-23-22 |
-| 3 | formation-baseline | 106 | 72 | 27-25-28 |
-| 4 | drefsante | 106 | 69 | 32-10-38 |
-| 5 | scripted | 73 | 48 | 17-22-41 |
+| 1 | **drefsante** | **260** | 173 | 82-14-4 |
+| 2 | spatial-zone (g72) | 154 | 95 | 43-25-32 |
+| 3 | formation-jepa | 115 | 69 | 30-25-45 |
+| 4 | formation-baseline | 109 | 59 | 26-31-43 |
+| 5 | scripted | 105 | 64 | 26-27-47 |
+| 6 | formation-jepa-tour | 84 | 50 | 20-24-56 |
 
-**vs drefsante:** w RR jepa i tour są wyżej (137 / 128 vs 106 PktT). Head-to-head tour vs drefsante jest blisko remisu (8g 4–4; 20g 10–0–10; 50g **21–8–21**, punkty 71:71) — przewaga turniejowa to głównie punkty vs słabszych botów, nie systematyczna wygrana H2H.
+Drugi czysty ranking, #87, sam kanon pięciu botów, 20 gier na parę (`runs/eval/tournament_v1_identity_20g.json`): drefsante **206** / 134 TD (64-14-2), baseline 96 / 65, tour 94 / 58, jepa 81 / 58, scripted 73 / 44. Drefsante z tourem 18-1-1, przyłożenia 1,45:0,15.
 
-**Pairwise (pomocniczy, v1):** `formation-jepa` vs `scripted` **31:22** (20 gier, `baseline_jepa/best.pt`). Po nowym treningu liczby mogą się różnić.
+Drefsante wygrywa prawie każdy mecz z naszymi botami. Pin jest ostatni w #279. Najlepszy bot Pythona to spatial-zone. Pin się nie zmienił, bo próg wejścia wymaga co najmniej 0,6 naszego przyłożenia i co najwyżej 1,2 ich przyłożenia na mecz z drefsante, a tego nie osiągnął żaden bot. W grudniu pin z drefsante ma **0,30:1,75** (1-4-15, #282).
 
-Po confirmie pinu doszły dwa zamknięte eksperymenty. Żaden nie wszedł jako agent turniejowy.
+**Pairwise z czerwca (pomocniczy, niepowtórzony):** `formation-jepa` vs `scripted` **31:22** (20 gier, `baseline_jepa/best.pt`).
 
-- Hybrid `exec_split_33` wygrał jedną pięćdziesiątkę (#59, PktT 341) i przegrał następną (#60, PktT 284) oraz H2H z tourem i drefsante.
-- `formation-jepa-roles` (safety, marker, klatka, outlet, press) w 20 grach z drefsante ma **0,00:1,95** (0-0-20). Nie jest w `TOURNAMENT_BOTS`. Głowa zagrożenia nie weszła: holdout 2/4, wag nie ma.
+Zamknięte i bez promocji:
+
+- Hybrid `exec_split_33`: jedna pięćdziesiątka #1 (PktT 341, #59), następna #3 (284, #60), H2H przegrywa.
+- `formation-jepa-roles` w 20 grach z drefsante ma **0,00:1,95** (0-0-20). Poza `TOURNAMENT_BOTS`. Głowa zagrożenia nie weszła: holdout 2/4, wag nie ma.
 
 Szczegóły: [docs/KRONIKA.md](docs/KRONIKA.md) · [docs/WYNIKI.md](docs/WYNIKI.md) · [docs/PRACA.md](docs/PRACA.md) · [docs/OPERACJE.md](docs/OPERACJE.md)
 
@@ -105,7 +108,7 @@ Szczegóły komend: [docs/OPERACJE.md](docs/OPERACJE.md).
 |----|---------|----------|
 | Wpis kroniki | `#N` + data + typ + wynik | `#284 role domknięcie` |
 | Run treningu | `runs/jepa/v2/YYYYMMDD_HHMMSS/` | `runs/jepa/v2/20260623_114209/` |
-| Raport eval | `runs/eval/<cel>_<kontekst>.json` | `tournament_v1_20g_situational.json` |
+| Raport eval | `runs/eval/<cel>_<kontekst>.json` | `standings_20g.json` |
 | Eksperymenty v2+ | katalog `v2/` — bez nadpisywania `v1/` | `pipeline_jepav2.py` |
 
 ## Boty
@@ -113,7 +116,8 @@ Szczegóły komend: [docs/OPERACJE.md](docs/OPERACJE.md).
 | Bot | Rola |
 |-----|------|
 | `formation-jepa` | formacje + JEPA (v1 baseline) |
-| `formation-jepa-tour` | pin turniejowy (gate 0.02, path 0.5, offense_only) |
+| `formation-jepa-tour` | pin (gate 0.02, path 0.5, offense_only); w #279 ostatni |
+| `spatial-zone` | g72 i wyjście ze strefy; tylko `scripts/eval_standings_20g.py`, poza rejestrem; w #279 drugi |
 | `formation-jepa-roles` | role po uwagach; sprawdzony, poza zestawem turniejowym |
 | `formation-hybrid-jepa` | unified pool; sprawdzony, bez promocji |
 | `formation-jepa-dref` | wariant vs drefsante |

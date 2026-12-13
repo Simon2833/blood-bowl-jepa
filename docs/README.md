@@ -18,7 +18,7 @@ Indeks dokumentów projektu (Blood Bowl, formacje, JEPA).
 
 - Metryka główna: turniej RR (`scripts/eval_tournament.py`)
 - Agent turniejowy: `formation-jepa-tour` (gate=0.02, path=0.5, offense_only)
-- Wynik #47: jepa 137 PktT (#1), tour 128 PktT (#2). To confirm pinu.
-- Hybrid `exec_split_33` (#59–#60) i `formation-jepa-roles` (#282–#284) są zamknięte i bez promocji. Pin zostaje tour.
+- Czyste rankingi: #87 (drefsante 206, tour 94) i #279 (drefsante 260, spatial-zone 154, tour 84, ostatni). Tabela #47 jest nieważna (#76, #85).
+- Hybrid (#59–#60) i role (#282–#284) zamknięte, bez promocji. Pin zostaje tour, bo próg 0,6 / 1,2 z drefsante nie padł.
 
 Szczegóły: [../PROJEKT.md](../PROJEKT.md)

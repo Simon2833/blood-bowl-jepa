@@ -5,7 +5,7 @@
 
 Po każdym nowym teście dopisz wiersz na końcu tabeli §2 (kolejny numer) oraz ewentualną notatkę w §4.
 
-Ostatnia aktualizacja: 2026-11-09 (#281 blok ich nosiciela: ze scripted słabiej, z drefsante 0.40:1.80).
+Ostatnia aktualizacja: 2026-12-13 (#284 role domknięcie: 0,00:1,95 z drefsante, pin bez zmiany).
 
 ---
 
@@ -13,7 +13,7 @@ Ostatnia aktualizacja: 2026-11-09 (#281 blok ich nosiciela: ze scripted słabiej
 
 | Element | Wartość ustalona | Ustalona w kroku |
 |---------|------------------|------------------|
-| **Metryka główna** | Turniej RR; kanon tour: offense_only (#47) | #40–#48 |
+| **Metryka główna** | Turniej RR, protokół `tournament_v1`. Rankingi sprzed #76 nieważne. Czyste: #87 i #279 | #40 protokół; #76 i #85 unieważniają starsze tabele; #87, #279 |
 | Agent turniejowy | `formation-jepa-tour` **0.02/0.5 + offense_only** (bez nudges) | #47; #48 neg. |
 | Agent pairwise (pomocniczy) | `formation-jepa` | cała seria od #12 |
 | Checkpoint główny (v1) | `runs/jepa/v1/baseline_jepa/best.pt` (orig. `005541`) | #11 trening → #12 eval → #24 freeze |

@@ -3,7 +3,7 @@
 > Chronologia eksperymentów: [KRONIKA.md](KRONIKA.md).  
 > Wyniki: [WYNIKI.md](WYNIKI.md). Implementacja: [IMPLEMENTACJA.md](IMPLEMENTACJA.md), [JEPA.md](JEPA.md).
 
-Ostatnia aktualizacja dokumentu: 2026-08-27.
+Ostatnia aktualizacja dokumentu: 2026-08-27. Tabele RR sprzed #76, także te przywołane poniżej, są nieważne (#76, #85). Czyste rankingi: #87 i #279 w [KRONIKA.md](KRONIKA.md).
 
 **Repo GitHub (kod):** https://github.com/Simon2833/blood-bowl-jepa — bez `data/`, `runs/`, `.venv/`, JAR, wag `.pt` (zostają lokalnie na tej maszynie).
 

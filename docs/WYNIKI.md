@@ -1,5 +1,7 @@
 # Rozdział: Wyniki eksperymentów (szkic do pracy)
 
+> Tabele RR w tym szkicu sprzed #76 są nieważne: `run_matchup` odwracał wygrane, a #79–#84 to drefsante grający sam ze sobą (#85). Czyste rankingi: #87 (`tournament_v1_identity_20g.json`) i #279 (`standings_20g.json`). Poniższy tekst rozdziału zostaje szkicem i tych tabel nie przepisuje.
+
 > Źródło danych: `runs/eval/thesis_summary.json` (2026-06-23).  
 > Tabele LaTeX: `runs/eval/thesis_table_main.tex`, `ablation_ranking.tex`, `ablation_big_tuned_ranking.tex`, `delta_sweep_20260623_002617.tex`.  
 > Wersje checkpointów i komendy: [OPERACJE.md](OPERACJE.md).
