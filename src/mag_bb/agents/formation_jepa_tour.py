@@ -334,6 +334,28 @@ class FormationJepaTourBot(FormationBaselineBot):
         self._drive_match = 0
         self.census_rows: list[dict] = []
         self._census_seen: tuple[int, int] | None = None
+        self.behavior = None
+
+    def new_game(self, game, team):
+        beh = getattr(self, "behavior", None)
+        if beh is not None:
+            beh.finish()
+        super().new_game(game, team)
+
+    def turn(self, game):
+        """Pin bez zmian. Gdy `behavior` jest ustawione, zapisuje plan tury."""
+        beh = getattr(self, "behavior", None)
+        if beh is None:
+            return super().turn(game)
+        key_before = (self.last_half, self.last_turn)
+        n_before = len(self.actions)
+        action = super().turn(game)
+        if self.my_team is None:
+            return action
+        new_turn = (self.last_half, self.last_turn) != key_before
+        if new_turn or n_before == 0:
+            beh.note_plan(game, self.my_team, [action, *self.actions])
+        return action
 
     def _log_drive(self, game: Game, ball_carrier) -> None:
         """Jedna linia na turę: kiedy nosiciel dostaje pierwszą strefę."""
@@ -785,6 +807,7 @@ class FormationJepaTourBot(FormationBaselineBot):
         if self.ASSIST_DICE and self._assist_dice(game, ball_carrier):
             return
         if self.actions and self.actions[-1].action_type == ActionType.END_TURN:
+            self._gate_add("end_turn_slot")
             self.actions.clear()
             if self._formation_step(game):
                 return
@@ -1238,9 +1261,57 @@ class FormationJepaTourBot(FormationBaselineBot):
                 return False
         return True
 
+    def _gate_add(self, key: str) -> None:
+        log = getattr(self, "gate_log", None)
+        if log is None:
+            return
+        log[key] = int(log.get(key, 0)) + 1
+
+    def _note_formation_cost(self, game: Game, assignment) -> None:
+        if getattr(self, "gate_log", None) is None:
+            return
+        from mag_bb.agents.formations import preview_formation_moves
+
+        preview = preview_formation_moves(
+            game,
+            self.my_team,
+            assignment,
+            max_moves=1,
+            min_path_prob=0.0,
+        )
+        carrier = game.get_ball_carrier()
+        row = preview[0] if preview else None
+        if row is None:
+            self._gate_add("preview_empty")
+            return
+        player = next((p for p in assignment if id(p) == row["player_id"]), None)
+        squares = None
+        gfi = None
+        if player is not None and player.position is not None:
+            target = assignment[player]
+            import botbowl.core.pathfinding as pf
+
+            path = pf.get_safest_path(game, player, target)
+            if path is not None and path.steps is not None:
+                squares = max(0, len(path.steps) - 1)
+                gfi = max(0, squares - int(player.num_moves_left()))
+        bucket = getattr(self, "gate_preview", None)
+        if bucket is not None:
+            bucket.append(
+                {
+                    "is_carrier": player is not None and player is carrier,
+                    "path_len": squares,
+                    "gfi": gfi,
+                    "path_prob": row.get("path_prob"),
+                    "below_floor": float(row.get("path_prob") or 0) < self.MIN_PATH_PROB,
+                    "role": row.get("role"),
+                }
+            )
+
     def _formation_step(self, game: Game) -> bool:
         offense = is_offense_drive(game, self.my_team)
         if not self._situation_ok(game, offense=offense):
+            self._gate_add("situation")
             return False
 
         _formation, assignment, _score = pick_best_formation_jepa(
@@ -1257,19 +1328,23 @@ class FormationJepaTourBot(FormationBaselineBot):
             nudge_max_movers=self.NUDGE_MAX_MOVERS,
         )
         if not assignment:
+            self._gate_add("no_assignment")
             return False
+        self._note_formation_cost(game, assignment)
 
         if self.NOOP_GATE:
             noop = _noop_assignment(self.my_team)
             if not noop:
+                self._gate_add("no_noop")
                 return False
             best_j = self._scorer.score_delta(game, self.my_team, assignment)
             noop_j = self._scorer.score_delta(game, self.my_team, noop)
             if best_j <= noop_j + self.GATE_DELTA:
+                self._gate_add("gate")
                 return False
 
         self._formation_targets = assignment
-        return queue_formation_moves(
+        queued = queue_formation_moves(
             game,
             self.my_team,
             assignment,
@@ -1277,7 +1352,11 @@ class FormationJepaTourBot(FormationBaselineBot):
             path_to_moves=_path_to_move_actions(),
             max_moves=self.MAX_FORMATION_MOVES,
             min_path_prob=self.MIN_PATH_PROB,
+            block_carrier=bool(getattr(self, "block_carrier_formation", False)),
+            max_path_squares=getattr(self, "max_path_squares", None),
         )
+        self._gate_add("queued" if queued else "queue_empty")
+        return queued
 
     @classmethod
     def register_bot(

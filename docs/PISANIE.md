@@ -1,4 +1,6 @@
-# Pisanie pracy — stan i plan (pauza 2026-10-29)
+# Pisanie pracy — stan i plan
+
+Etap spisu treści (2026-11-22): PDF `dyplom/magisterka_spis_tresci.pdf`. To poprzedni dokument (okładka, streszczenie, przegląd stanu wiedzy, bibliografia) plus proponowany spis treści. Rozdziały 1 oraz 3–6 nie wchodzą do PDF.
 
 > Snapshot fazy LaTeX. **Kod / eval wraca do priorytetu** (patrz [`.cursor/rules/project.mdc`](../.cursor/rules/project.mdc)).  
 > Mapa rozdziałów: [PRACA.md](PRACA.md) · temat vs USOS: [PLAN_TEMAT_PROMOTOR.md](PLAN_TEMAT_PROMOTOR.md) · Kronika: [KRONIKA.md](KRONIKA.md)
@@ -14,7 +16,7 @@
 | Element | Gdzie | Status |
 |---------|--------|--------|
 | Szablon PW EE | [SP5LMA/EE-dyplom](https://github.com/SP5LMA/EE-dyplom) sklonowany w `dyplom/` | działa XeLaTeX + biber |
-| PDF podglądu | `dyplom/magisterka_przegląd_stanu_wiedzy.pdf` (`.\scripts\build_dyplom_template.ps1 -Magisterka`) | przebudowywać po edycji `.tex` |
+| PDF przeglądu | `dyplom/przegląd_stanu_wiedzy_szymon_gruszecki.pdf` | poprzedni etap, skład spisu go nie rusza |
 | Strona tytułowa | `dyplom/magisterka.tex` | Gruszecki Szymon, album **342270**, promotor **dr inż. Krzysztof Hryniów**, EE / Informatyka stosowana / Informatyka w biznesie |
 | Instytut | `\instytut{Instytut Automatyki i Informatyki Stosowanej}` | **potwierdzić u opiekuna** |
 | Data obrony | `\date{2027}` / `\longdate{2027-06-30}` | placeholder |
@@ -26,16 +28,18 @@
 
 | Rozdział | LaTeX | Status |
 |----------|--------|--------|
-| Front matter | `magisterka.tex` | okładka + streszczenie PL/EN (szkic) + TOC |
-| 1. Wstęp | `dyplom/tekst/wstep.tex` | **tylko nagłówki** (+ 1 zdanie o szablonie `\cite{eedyplom}`) |
+| Front matter | `magisterka.tex` | okładka + streszczenie PL/EN (szkic) + proponowany spis (`tekst/spis_proponowany.tex`) |
+| 1. Wstęp | `dyplom/tekst/wstep.tex` | tylko nagłówki, poza PDF |
 | **2. Literatura** | `dyplom/tekst/literatura.tex` | **napisany** (linia: rozgałęzienie → boty → JEPA; tabela porównawcza; Krząstek) |
-| 3–6 | `metodologia.tex` … `wnioski.tex` | puste `\section` pod szkice `docs/` |
+| 3–6 | `metodologia.tex` … `wnioski.tex` | puste `\section`, poza PDF |
 | Bibliografia | `dyplom/magisterka.bib` | cytowania z rozdz. 2 (Justesen, MimicBot, I-JEPA, Krząstek, drefsante, Grod/MiniGrod, FUMBBL) + EE-dyplom |
 | Skróty | `dyplom/tekst/skroty.tex` | ręczna lista (bez `makeglossaries` / Perl) |
 
 **Nie wrzucać** `EE-dyplom.bib` (Maxwell itd.) ani `\nocite{*}` — psuje bibliografię.
 
-Szkice merytoryczne nadal w `docs/WSTEP.md`, `METODOLOGIA.md`, `IMPLEMENTACJA.md`, `WYNIKI.md`, `WNIOSKI.md` — **nie** przeniesione do LaTeX poza rozdz. 2.
+Szkice merytoryczne nadal w `docs/WSTEP.md`, `METODOLOGIA.md`, `IMPLEMENTACJA.md`, `WYNIKI.md`, `WNIOSKI.md`. Do PDF wszedł pełny rozdział przeglądu. Plan pracy jest listą tytułów w `tekst/spis_proponowany.tex`, bez tekstu pozostałych rozdziałów.
+
+Skład bieżącego PDF: `.\scripts\build_dyplom_template.ps1 -Magisterka` → `dyplom/magisterka.pdf` oraz kopia `dyplom/magisterka_spis_tresci.pdf`.
 
 ---
 
@@ -84,4 +88,4 @@ Kolejność — **nie** skakać do wyników przed wstępem:
 .\scripts\build_dyplom_template.ps1 -Magisterka
 ```
 
-PDF: `dyplom/magisterka.pdf` (wynik składu) oraz `dyplom/magisterka_przegląd_stanu_wiedzy.pdf`.
+PDF: `dyplom/magisterka.pdf` (wynik składu) oraz kopia `dyplom/magisterka_spis_tresci.pdf`. Poprzedni etap: `dyplom/przegląd_stanu_wiedzy_szymon_gruszecki.pdf`.

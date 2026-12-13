@@ -9,6 +9,7 @@ ALL_BOTS = (
     "formation-gen-jepa",
     "formation-jepa",
     "formation-jepa-tour",
+    "formation-jepa-roles",
     "formation-jepa-dref",
     "mimicbot",
     "drefsante",

@@ -63,7 +63,7 @@ $pdf = Join-Path $Dyplom ($base + ".pdf")
 if (-not (Test-Path $pdf)) {
     throw "No PDF: $pdf"
 }
-$outName = if ($Magisterka) { "magisterka_przegląd_stanu_wiedzy.pdf" } else { "dyplom_template_demo.pdf" }
+$outName = if ($Magisterka) { "magisterka_spis_tresci.pdf" } else { "dyplom_template_demo.pdf" }
 $out = Join-Path $Dyplom $outName
 New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
 Copy-Item -Force $pdf $out

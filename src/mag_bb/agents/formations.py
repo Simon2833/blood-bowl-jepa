@@ -388,11 +388,18 @@ def queue_formation_moves(
     path_to_moves,
     max_moves: int = 1,
     min_path_prob: float = 0.33,
+    block_carrier: bool = False,
+    max_path_squares: int | None = None,
 ) -> bool:
-    """Dodaje do `actions` ruch(y) pionków w stronę formacji."""
+    """Dodaje do `actions` ruch(y) pionków w stronę formacji.
+
+    `block_carrier` i `max_path_squares` są wyłączone przy pinie.
+    Limit kwadratów odrzuca też ścieżkę z GFI.
+    """
     from botbowl import Action, ActionType
     import botbowl.core.pathfinding as pf
 
+    carrier = game.get_ball_carrier() if block_carrier else None
     moved = 0
     used_players: set = set()
 
@@ -400,6 +407,8 @@ def queue_formation_moves(
         candidates: list[tuple[float, object, object]] = []
         for player, target in assignment.items():
             if player in used_players:
+                continue
+            if carrier is not None and player is carrier:
                 continue
             if player.state.used or not player.state.up or player.position is None:
                 continue
@@ -409,6 +418,11 @@ def queue_formation_moves(
                 continue
             path = pf.get_safest_path(game, player, target)
             if path is None or path.prob < min_path_prob:
+                continue
+            squares = max(0, len(path.steps) - 1)
+            if max_path_squares is not None and (
+                squares > max_path_squares or squares > player.num_moves_left()
+            ):
                 continue
             gain = player.position.distance(target, manhattan=True) - path.get_last_step().distance(
                 target, manhattan=True

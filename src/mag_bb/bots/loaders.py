@@ -107,6 +107,27 @@ def load_formation_jepa_tour(checkpoint: Path | None = None) -> None:
     )
 
 
+def load_formation_jepa_roles(checkpoint: Path | None = None) -> None:
+    _patch_torch_load()
+    from mag_bb.agents.formation_jepa_roles import FormationJepaRolesBot  # noqa: WPS433
+    from mag_bb.agents.formation_jepa_tour import tour_gate_defaults
+    from mag_bb.jepa.checkpoint import resolve_jepa_checkpoint
+
+    if "formation-jepa-roles" in [b.lower() for b in botbowl.list_bots()]:
+        return
+    ckpt = checkpoint or resolve_jepa_checkpoint(pin="scripted")
+    pin = tour_gate_defaults()
+    FormationJepaRolesBot.register_bot(
+        ckpt,
+        gate_delta=float(pin["gate_delta"]),
+        min_path_prob=float(pin["min_path_prob"]),
+        offense_only=bool(pin["offense_only"]),
+        require_own_bc=bool(pin["require_own_bc"]),
+        use_nudges=bool(pin["use_nudges"]),
+        noop_gate=bool(pin.get("noop_gate", True)),
+    )
+
+
 def load_formation_jepa_dref(checkpoint: Path | None = None) -> None:
     _patch_torch_load()
     from mag_bb.agents.formation_jepa_dref import FormationJepaDrefBot  # noqa: WPS433

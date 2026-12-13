@@ -20,6 +20,7 @@ from mag_bb.bots.loaders import (
     load_formation_jepa,
     load_formation_jepa_dref,
     load_formation_jepa_tour,
+    load_formation_jepa_roles,
     load_mimicbot,
     load_jepa_decide,
     load_prob_ev,
@@ -42,6 +43,8 @@ BOT_ALIASES = {
     "formationjepa": "formation-jepa",
     "formation-jepa-tour": "formation-jepa-tour",
     "formationjepatour": "formation-jepa-tour",
+    "formation-jepa-roles": "formation-jepa-roles",
+    "formationjeparoles": "formation-jepa-roles",
     "formation-jepa-dref": "formation-jepa-dref",
     "formationjepadref": "formation-jepa-dref",
     "formation-gen": "formation-gen",
@@ -148,6 +151,14 @@ def bot_status(bot_id: str) -> str:
             return f"gotowy (JEPA tour/gate, {ckpt.parent.name})"
         except FileNotFoundError as e:
             return str(e)
+    if bot_id in ("formation-jepa-roles", "formationjeparoles"):
+        try:
+            from mag_bb.jepa.checkpoint import resolve_jepa_checkpoint
+
+            ckpt = resolve_jepa_checkpoint(pin="scripted")
+            return f"gotowy (JEPA tour + role, {ckpt.parent.name})"
+        except FileNotFoundError as e:
+            return str(e)
     if bot_id in ("formation-jepa-dref", "formationjepadref"):
         try:
             from mag_bb.jepa.checkpoint import resolve_jepa_checkpoint
@@ -197,6 +208,10 @@ def register_all() -> None:
         pass
     try:
         load_formation_jepa_tour()
+    except Exception:
+        pass
+    try:
+        load_formation_jepa_roles()
     except Exception:
         pass
     try:
@@ -295,6 +310,9 @@ def make_bot(bot_id: str) -> Agent:
     if bot_id == "formation-jepa-tour":
         load_formation_jepa_tour()
         return botbowl.make_bot("formation-jepa-tour")
+    if bot_id == "formation-jepa-roles":
+        load_formation_jepa_roles()
+        return botbowl.make_bot("formation-jepa-roles")
     if bot_id == "formation-jepa-dref":
         load_formation_jepa_dref()
         return botbowl.make_bot("formation-jepa-dref")
